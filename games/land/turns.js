@@ -2,8 +2,9 @@
 // Two phones, one world. Each player shares only the bricks they placed themselves; both phones lay the two sets on top of each other.
 // W.mine is what this player shares, W.riv is the newest copy of what the other one shares.
 const LIDS=['start','meadow','snow','candy','moon'],W={mine:null,riv:null,ed:{e:{},nate:{}},solo:true,team:Infinity,save:{},at:0};
-const fresh=()=>({v:1,at:0,L:{},N:{},C:{},H:{},F:{},P:[],B:[]}),obj=o=>o&&typeof o=='object'&&!Array.isArray(o)?o:{};
-const tidy=d=>{d=obj(d);const f=fresh();for(const k of['L','N','C','H','F'])f[k]={...obj(d[k])};f.P=Array.isArray(d.P)?d.P.filter(p=>p&&typeof p.s=='string'&&/^data:image\/(jpeg|webp|png);base64,[\w+/=]+$/.test(p.s)).slice(-6):[];f.B=Array.isArray(d.B)?d.B.filter(b=>LAND.open[b]):[];f.at=+d.at||0;return f};
+const fresh=()=>({v:2,at:0,L:{},N:{},C:{},H:{},F:{},P:[],B:[]}),obj=o=>o&&typeof o=='object'&&!Array.isArray(o)?o:{};
+// bigMap() carries over worlds from the first, smaller map
+const tidy=d=>{d=obj(bigMap(d));const f=fresh();for(const k of['L','N','C','H','F'])f[k]={...obj(d[k])};f.P=Array.isArray(d.P)?d.P.filter(p=>p&&typeof p.s=='string'&&/^data:image\/(jpeg|webp|png);base64,[\w+/=]+$/.test(p.s)).slice(-6):[];f.B=Array.isArray(d.B)?d.B.filter(b=>LAND.open[b]):[];f.at=+d.at||0;return f};
 const open_=s=>{try{return typeof s=='string'?unpack(s):new Map}catch{return new Map}};
 const maps=d=>{const o={};for(const l of LIDS){const m=open_(d.L[l]);for(const i of m.keys())if(i>=N*N*H)m.delete(i);o[l]=m}return o};
 const backKey=()=>(W.test?'egtest-brickland-':'brickland-copy-')+W.id; // the arcade's test mode keeps its own copy
@@ -28,7 +29,7 @@ function keep(){W.save.land=S.land;W.save.look=U.uInk.value>.5?'ink':'sun';W.sav
 // what the other one changed on an island since this player last looked
 function news(l){const s=W.save.seen?.[l]||0,o=[];for(const[i,x]of merged(l))if(x[2]==W.rid&&x[1]>s)o.push({i,v:x[0],t:x[1]});return o.sort((a,b)=>a.t-b.t||a.i-b.i)}
 function saw(l){let t=W.save.seen?.[l]||0;for(const x of W.ed[W.rid][l].values())if(x[1]>t)t=x[1];(W.save.seen=W.save.seen||{})[l]=t}
-const notesOf=l=>{const o={};if(l=='start')o[S.g.i(36,4,50)]={t:'E was here. Do not touch my castle. (You can add to it.)',w:'e',at:0};for(const[w,d]of[[W.id,W.mine],[W.rid,W.riv]])for(const i in obj(d.N[l])){const n=d.N[l][i];if(Array.isArray(n)&&(!o[i]||n[1]>=o[i].at))o[i]={t:String(n[0]).slice(0,140),w,at:+n[1]||0}}return o};
+const notesOf=l=>{const o={};if(l=='start')o[S.g.i(59,4,39)]={t:'E was here. Do not touch my castle. (You can add to it.)',w:'e',at:0};for(const[w,d]of[[W.id,W.mine],[W.rid,W.riv]])for(const i in obj(d.N[l])){const n=d.N[l][i];if(Array.isArray(n)&&(!o[i]||n[1]>=o[i].at))o[i]={t:String(n[0]).slice(0,140),w,at:+n[1]||0}}return o};
 // play a list of changes, brick by brick
 function play(L,live){const n=L.length;if(!n)return;const gap=(live?Math.min(4,n*.14):clamp(1.4+n*.03,2,8.5))/n;let b=0,r=0;const c=[0,0,0];
  L.forEach((q,k)=>{const[x,y,z]=xyz(q.i);c[0]+=x/n;c[1]+=y/n;c[2]+=z/n;const was=S.g.a[q.i];if(was==q.v)return;if(!q.v){r++;FX.cut.push({i:q.i,t:-k*gap});return}b++;setc(q.i,q.v);const K_=q.v&31;if(K_==17||K_==18)return;hide.add(q.i);mark(x,y,z);FX.fly.push({i:q.i,x,y,z,v:q.v,t:-k*gap,d:.45,h:9,r:hash(q.i)*6})});

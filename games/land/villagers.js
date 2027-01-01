@@ -26,7 +26,7 @@ function villager3(id){const c=CastKit.CAST[id],M=mk(),G=new T.Group,h=hex,SK=h(
   if(c.style=='swept'){cap(.43,.3,.41,-.05);m.ball(0,y+.05,-.13,.42,.3,.29,HA,12,8).ball(-.05,y+.37,.14,.34,.17,.25,HA,12,7).ball(.14,y+.43,.14,.2,.13,.2,HA.map(v=>Math.min(255,v*1.1)),9,6)}},M,0,1.08);
  G.head=hd;body.add(t,hd,G.A,G.B);G.add(body,G.L,G.R);G.scale.setScalar(c.size*(id=='chris'?1.14:1.04));G.blob=shadowBlob(.5);G.add(G.blob);G.t=Math.random()*9;
  G.anim=(dt,mv,cheer)=>{G.t+=dt*(mv?10:2.2);const s=mv?Math.sin(G.t)*.7:0;G.L.rotation.x=s;G.R.rotation.x=-s;G.A.rotation.x=cheer?0:-s*.9;G.B.rotation.x=cheer?0:s*.9;const w=Math.sin(G.t*4)*.14;G.A.rotation.z=cheer?-2.7+w:0;G.B.rotation.z=cheer?2.7-w:0;hd.rotation.y=mv||cheer?0:Math.sin(G.t*.4)*.3};return G}
-const VSTART={juniper:[26,43],maple:[56,59],pixie:[36,42],blaze:[42,49],chris:[43,43],sparky:[38,32]};
+const VSTART={juniper:[74,40],maple:[54,38],pixie:[58,47],blaze:[70,47],chris:[67,40],sparky:[64,30]};
 function villagers(){for(const id in VSTART){if(!VIL[id]){VIL[id]={id,o:villager3(id),n:0};scene.add(VIL[id].o)}const q=VIL[id];let[x,z]=VSTART[id];Object.assign(q,{x:x+.5,z:z+.5,y:S.g.top(x,z)||GY,hx:x,hz:z,w:hash(x,z)*4,yaw:hash(x)*6,go:null,joy:0,hop:0});q.ty=q.y}climb(1)}
 // Sparky always wants the tallest spot on the island
 function climb(now){const q=VIL.sparky;if(!q)return;let b=[0,q.hx,q.hz];for(let x=0;x<N;x++)for(let z=0;z<N;z++){const y=S.g.top(x,z);if(y>b[0]+.01)b=[y,x,z]}const cur=S.g.top(Math.floor(q.x),Math.floor(q.z));if(!now&&b[0]<=cur+.01){q.ty=cur;return}q.from=now?null:[q.x,q.y,q.z];q.u=0;q.x=b[1]+.5;q.z=b[2]+.5;q.ty=b[0];if(now)q.y=b[0];q.w=1e9;q.go=null}

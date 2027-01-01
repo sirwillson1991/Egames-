@@ -35,7 +35,7 @@ return Object.assign(S,{
   if(!db){S.mode='local';S.on();flush();return}
   S.db=db;S.mode='cloud';db.collection('players').onSnapshot(q=>{q.docs.forEach(d=>{const id=d.id||(d.ref&&d.ref.id);if(IDS.includes(id))S.base[id]=norm(d.data())});J.set('eg-players',S.base);S.on()},()=>S.note('Lost the connection. Still saving on this device.'));S.on();flush()},
  setMe(id){S.me=id;if(!T.on)J.set('eg-me',id);S.on()},
- player:view,team:()=>view('e').stars+view('nate').stars,rivalOf:id=>id=='e'?'nate':'e',
+ player:view,team:()=>Math.max(window.EG_GUEST?CONFIG.unlock.rocket:0,view('e').stars+view('nate').stars),rivalOf:id=>id=='e'?'nate':'e',
  score(g,score,stars,label){const me=view(S.me),rv=view(S.rivalOf(S.me)),old=me.games[g],rb=rv.games[g]?.best||0,bonus=[],B=CONFIG.bonus;
   const newBest=score>(old?.best||0),beatRival=rb>0&&score>rb&&(old?.best||0)<=rb;
   if(old&&newBest)bonus.push({n:B.newBest,why:'New best'});if(beatRival)bonus.push({n:B.beatRival,why:'Beat '+PEOPLE[S.rivalOf(S.me)].name});if(me.day!=today())bonus.push({n:B.firstToday,why:'First game today'});

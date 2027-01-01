@@ -4,7 +4,7 @@ const G={st:'title',n:0,score:0,balls:3,streak:0,t:0,scale:1,stats:null,shake:0,
 let me,hero,rival,keeper,wall=[],K={},cam={p:V3(0,2.6,26),l:V3(0,1.2,0)},rec=[],ink=$('#ink').getContext('2d'),sw=null,hint=0,replay=null,after=null;
 const isBoss=()=>G.n%CFG.perVenue==CFG.perVenue-1,venueI=()=>((G.start||0)+Math.floor(G.n/CFG.perVenue))%5,lap=()=>Math.floor(G.n/(CFG.perVenue*5));
 
-// Chris and Blaze stand in the middle, the home team fills in around them
+// Chuck and Blaze stand in the middle, the home team fills in around them
 const slot=(i,n)=>{const m=Math.floor((n-1)/2);return i<2?m+i:i-2<m?i-2:i};
 // ---------- set up one free kick
 function setupKick(same){const n=G.n,boss=isBoss(),v=VENUES[venueI()],hard=Math.min(1,n/26);
@@ -25,7 +25,7 @@ function setupKick(same){const n=G.n,boss=isBoss(),v=VENUES[venueI()],hard=Math.
   if(!save.seen&&n==0){hint=1;tip('Swipe to the corner. Curve it to bend!')}else if(n==1&&!save.seen)tip('Gold ring = bonus points!',2.5)}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
-// ---------- family: four fans in viewing boxes beside the goal. Chris and Blaze are in every wall (see cast()). Names come from CastKit.
+// ---------- family: four fans in viewing boxes beside the goal. Chuck and Blaze are in every wall (see cast()). Names come from CastKit.
 const FANS=[['sparky',-5.68,0],['juniper',-4.5,-.06],['pixie',4.52,0],['maple',5.64,-.06]];let pals=[];
 function gatherFamily(){pals=FANS.map(([id,x,z])=>{const p=new Pal(id,1.16);p.x=x;p.z=-5.4+z;p.base=p.y=.98;return p});
   // bright little viewing boxes so they stand out from the crowd

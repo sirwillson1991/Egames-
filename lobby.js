@@ -79,7 +79,7 @@ function placePins(){const I=front(),vis=Math.abs(cur-target)<.25&&!drag;pins.st
  for(const a of A){a.x=Math.max(a.q.w/2+6,Math.min(W-a.q.w/2-6,a.x));a.q.b.style.transform=`translate(${(a.x-a.q.w/2).toFixed(1)}px,${(a.y-a.q.h/2).toFixed(1)}px)`}}
 // ---------- stars become bricks
 const J=Store.J;const full=()=>({e:CONFIG.ownFull,nate:CONFIG.ownFull});let seen=Store.test?full():J.get('eg-seen',{e:0,nate:0}),party=J.get('eg-party',{}),ready=0;
-function bricks(fly){const e=Store.player('e').stars,n=Store.player('nate').stars,t=e+n,U=CONFIG.unlock;let a=0;for(const[id,s]of[['e',e],['nate',n]]){const b=isles[id].bw;a+=b.set('own',s/CONFIG.ownFull,fly)}for(const g in LEGENDS)a+=isles.pad.bw.set(g,t/U[g],fly);shadow=1;return a}
+function bricks(fly){const e=Store.player('e').stars,n=Store.player('nate').stars,t=Store.team(),U=CONFIG.unlock;let a=0;for(const[id,s]of[['e',e],['nate',n]]){const b=isles[id].bw;a+=b.set('own',s/CONFIG.ownFull,fly)}for(const g in LEGENDS)a+=isles.pad.bw.set(g,t/U[g],fly);shadow=1;return a}
 function refresh(){const p=Store.me&&Store.player(Store.me);drawBoard();if(p){face($('#who canvas'),Store.me);$('#wname').textContent=PEOPLE[Store.me].name;$('#wstars').textContent='★ '+p.stars}
  const t=Store.team(),nx=['quest','wild','rocket'].find(g=>t<CONFIG.unlock[g]),B=$('#goal');if(nx){B.querySelector('b').textContent=nx=='rocket'?'The secret rocket':GAMES[nx].short+' opens next';B.querySelector('span').textContent=`${t} of ${CONFIG.unlock[nx]} ★`;B.querySelector('.bar i').style.width=t/CONFIG.unlock[nx]*100+'%'}else{B.querySelector('b').textContent='Everything is open';B.querySelector('span').textContent=t+' ★';B.querySelector('.bar i').style.width='100%'}
  $('#test').hidden=!Store.test||!$('#pick').hidden;title();setPins();if($('#play').hidden)ships?.load();if(ready&&$('#play').hidden&&$('#pick').hidden)grow()}
@@ -142,7 +142,7 @@ town=EGTown(shared);ships=EGShips(shared);shared.test=test;host=EGHost(shared);
 function test(on){closeCard();host.close();if(on){seen=full();Store.testOn();bricks(false);refresh();confetti=70}else{Store.testOff();try{location.reload()}catch{}}}
 $('#test').onclick=()=>host.testMenu();
 // ---------- start
-{const s=seen;let U=CONFIG.unlock,t=s.e+s.nate;for(const id of['e','nate']){const b=isles[id].bw;b.set('own',s[id]/CONFIG.ownFull)}for(const g in LEGENDS)isles.pad.bw.set(g,t/U[g])}
+{const s=seen;let U=CONFIG.unlock,t=window.EG_GUEST?Store.team():s.e+s.nate;for(const id of['e','nate']){const b=isles[id].bw;b.set('own',s[id]/CONFIG.ownFull)}for(const g in LEGENDS)isles.pad.bw.set(g,t/U[g])}
 $("#pick").hidden=false;if(Store.me){target=cur=near(Store.me);$('#pick').hidden=true;for(const q of['#top','#nav','#goal'])$(q).hidden=false}
 Store.on=refresh;refresh();document.fonts?.load('40px "Lilita One"').then(()=>{drawBoard();pinFor='';setPins()});
 requestAnimationFrame(loop);Store.start().then(()=>{mini(1);setTimeout(()=>{ready=1;refresh()},900)});

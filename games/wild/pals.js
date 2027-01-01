@@ -1,4 +1,4 @@
-// Family friends along the trail: shop owners Juniper and Maple, trainers Pixie + Sparky, Blaze and Chris.
+// Family friends along the trail: shop owners Juniper and Maple, trainers Pixie + Sparky, Blaze and Chuck.
 // Drawings and names come from cast.js (CastKit). Change a name there and it changes everywhere here.
 const NM=id=>CastKit.CAST[id].name,isCast=w=>!!CastKit.CAST[w];
 const add_=(map,f)=>{const o=MAPS[map].ents;MAPS[map].ents=()=>[...o(),...f()]};
@@ -63,7 +63,7 @@ add_('keep',()=>{const talk=async()=>{const n=G.st.pal_storm||0;
     lose:async()=>{await say('We won! High five! You too, you were really good!','sparky',{pose:'cheer'});await say('Come back any time. We\'ll save you some glitter.','pixie',{pose:'wave'})}})};
   return[npc(30,20,'pixie',talk,{dir:'down',pose:'wave'}),npc(31,20,'sparky',talk,{dir:'down',pose:'cheer'})]});
 
-// ---------- Chris, who fishes, hikes and tells jokes
+// ---------- Chuck, who fishes, hikes and tells jokes
 const JOKES=[['What do you call a fish with no eyes?','A fsh.'],['Why did the lantern get an award?','It was very bright.'],['How do you catch a unique wildling?','You neak up on it.'],['How do you catch a tame one?','The tame way.'],['What did the ocean say to the boat?','Nothing. It just waved.'],['Why don\'t mountains ever get cold?','They wear snow caps.']];
 async function joke(){const i=(G.st.joke||0)%JOKES.length;G.st.joke=i+1;await say(JOKES[i][0],'chris');await say(JOKES[i][1]+' HA! I\'ve been saving that one!','chris',{pose:'laugh'})}
 add_('bay',()=>[npc(23,17,'chris',async()=>{const w='chris',n=G.st.pal_chris||0;

@@ -4,7 +4,7 @@
 window.BricklandMini=(()=>{
 // The brick world: a grid of cells. Every cell is one number, so a whole world is small enough to save and share.
 // bits: kind 0-4, colour 5-8, turn 9-10, open 11
-const N=80,H=48,GY=4; // width, height, first level above the grass. Never change these once people have saved worlds.
+const N=128,H=48,GY=4; // width, height, first level above the grass. Never change these once people have saved worlds.
 const K={air:0,brick:1,slope:2,round:3,glass:4,plate:5,cone:6,lamp:7,door:8,doorTop:9,water:10,track:11,flower:12,sign:13,chest:14,rock:15,fence:16,pet:17,cart:18,corner:19,stairs:20,tile:21,ladder:22,arch:23,table:24,chair:25,bounce:26,flag:27,under:28,fire:29,music:30,rocket:31};
 const PAL=['#e5303a','#ff8420','#ffc928','#a4d93a','#45b649','#149a8c','#52bdf5','#2a66e0','#8b50de','#ff80c0','#fbfaf4','#b9c0cf','#70788f','#2c2d40','#e6c48a','#8d5935'];
 const CN={red:0,orange:1,yellow:2,lime:3,green:4,teal:5,sky:6,blue:7,purple:8,pink:9,white:10,gray:11,dark:12,black:13,tan:14,brown:15};
@@ -27,9 +27,9 @@ class Grid{
   for(let p=0;p<q.length;p++){const i=q[p],v=L[i]-1;if(v<1)continue;const x=i%n,z=(i/n|0)%n,y=i/n2|0;
    for(const[j,ok]of[[i+1,x<n-1],[i-1,x>0],[i+n,z<n-1],[i-n,z>0],[i+n2,y<this.h-1],[i-n2,y>0]])if(ok&&L[j]<v&&!FULL(A[j]&31)){L[j]=v;q.push(j)}}}
  // walk a ray through the cells: first hit and the cell in front of it
- ray(o,d,max=90,hit=k=>!THIN(k)){let x=Math.floor(o.x),y=Math.floor(o.y),z=Math.floor(o.z),t=0,f=[0,0,0];const sx=Math.sign(d.x),sy=Math.sign(d.y),sz=Math.sign(d.z),dx=Math.abs(1/d.x),dy=Math.abs(1/d.y),dz=Math.abs(1/d.z);
+ ray(o,d,max=150,hit=k=>!THIN(k)){let x=Math.floor(o.x),y=Math.floor(o.y),z=Math.floor(o.z),t=0,f=[0,0,0];const sx=Math.sign(d.x),sy=Math.sign(d.y),sz=Math.sign(d.z),dx=Math.abs(1/d.x),dy=Math.abs(1/d.y),dz=Math.abs(1/d.z);
   let tx=(sx>0?x+1-o.x:o.x-x)*dx,ty=(sy>0?y+1-o.y:o.y-y)*dy,tz=(sz>0?z+1-o.z:o.z-z)*dz;if(!sx)tx=1e9;if(!sy)ty=1e9;if(!sz)tz=1e9;
-  for(let i=0;i<420&&t<max;i++){const v=this.get(x,y,z);if(v&&hit(v&31,v))return{x,y,z,v,f,t};if(tx<ty&&tx<tz){x+=sx;t=tx;tx+=dx;f=[-sx,0,0]}else if(ty<tz){y+=sy;t=ty;ty+=dy;f=[0,-sy,0]}else{z+=sz;t=tz;tz+=dz;f=[0,0,-sz]}}return null}
+  for(let i=0;i<700&&t<max;i++){const v=this.get(x,y,z);if(v&&hit(v&31,v))return{x,y,z,v,f,t};if(tx<ty&&tx<tz){x+=sx;t=tx;tx+=dx;f=[-sx,0,0]}else if(ty<tz){y+=sy;t=ty;ty+=dy;f=[0,-sy,0]}else{z+=sz;t=tz;tz+=dz;f=[0,0,-sz]}}return null}
  top(x,z){for(let y=this.h-1;y>=0;y--)if(topOf(this.get(x,y,z)))return y+1;return 0}
 }
 // ---- saving and sharing. An edit list is a Map: cell index -> [value, second it was placed].
@@ -40,6 +40,11 @@ function unpack(s){const E=new Map;let p=0,pi=0,pt=0;const W=()=>{let n=0,m=1,b;
  while(p<s.length){const a=pi+W(),v=W(),n=W()+1,q=W(),t=pt+(q&1?-(q+1)/2:q/2);for(let i=0;i<n;i++)E.set(a+i,[v,t]);pi=a+n;pt=t}return E}
 // newest brick wins; a tie goes to E. Gives the same answer on both phones, whichever order they open it.
 function merge(e,nate){const M=new Map;for(const[i,x]of nate)M.set(i,[x[0],x[1],'nate']);for(const[i,x]of e){const q=M.get(i);if(!q||x[1]>=q[1])M.set(i,[x[0],x[1],'e'])}return M}
+// Worlds from the first, smaller map (80 wide) move to the middle of the big one. Bricks on and around the castle move along with the castle.
+function moved(l,i){i=+i;const n=80,x=i%n,z=(i/n|0)%n,y=i/(n*n)|0;return x+24+(z+(l=='start'&&x>=27&&x<=53&&z<37?-1:24))*N+y*N*N}
+function bigMap(d){if(!d||typeof d!='object'||d.v===2)return d;const o={...d,v:2,L:{},N:{},H:{}};
+ for(const l in d.L||{})try{const m=new Map;for(const[i,q]of unpack(d.L[l]))if(q[0]&&i<80*80*48)m.set(moved(l,i),q);o.L[l]=pack(m)}catch{}
+ for(const l in d.N||{}){o.N[l]={};for(const i in d.N[l]||{})o.N[l][moved(l,i)]=d.N[l][i]}for(const h in d.H||{}){const q=d.H[h];if(q)o.H[h]={...q,i:moved(q.l,q.i)}}return o}
 // Everything that gets built: the islands, the ready-made builds, the people and the animals.
 const c$=n=>typeof n=='string'?CN[n]:n;
 // a pen that lays bricks around an origin, turned r quarter turns
@@ -90,19 +95,22 @@ const KITS={
 };
 const LANDS={
  meadow:{n:'Meadow',g:['green','lime'],dirt:'brown',path:'tan'},snow:{n:'Frosty',g:['white','white'],dirt:'sky',path:'gray'},candy:{n:'Candy',g:['pink','pink'],dirt:'brown',path:'white'},moon:{n:'Moon',g:['gray','gray'],dirt:'dark',path:'dark'}};
-const MID=39.5,rim=(x,z,R=36)=>{const a=Math.atan2(z-MID,x-MID);return Math.hypot(x-MID,z-MID)<R+Math.sin(a*3+1)*1+Math.sin(a*7)*.7};
-const POND=(x,z)=>Math.hypot(x-54.5,(z-41)*.95)<5.4||x>=58&&Math.abs(z-41.5)<1.6;
-const rim0=rim;
+const MID=63.5,rim=(x,z,R=60)=>{const a=Math.atan2(z-MID,x-MID);return Math.hypot(x-MID,z-MID)<R+Math.sin(a*3+1)*1+Math.sin(a*7)*.7};
+const POND=(x,z)=>Math.hypot(x-102.5,(z-62)*.95)<8||x>=108&&Math.abs(z-62.5)<1.6;
 // a lumpy hill: how many bricks above the grass
 const hill=(x,z,cx,cz,r,h)=>{const d=Math.hypot(x-cx,z-cz)/r+ (hash(x>>1,3,z>>1)-.5)*.16;return d<1?Math.round(h*(1-d*d)):0};
-// the plain island: grass on dirt, a pond with a river, and a hill in the back corner. Saved worlds sit on top of this, so it must never change.
-function blank(g,land='meadow',pond=1){const L=LANDS[land];g.a.fill(0);for(let x=0;x<N;x++)for(let z=0;z<N;z++)if(rim(x,z)){g.set(x,0,z,cell(15));const w=pond&&POND(x,z),G=cell(1,CN[L.g[hash(x>>2,5,z>>2)>.86?1:0]]);g.set(x,1,z,cell(1,CN[L.dirt]));g.set(x,2,z,cell(1,CN[w?'tan':L.dirt]));g.set(x,3,z,w?land=='snow'?cell(21,CN.sky):cell(10):G);
-  if(rim(x,z,34.5)){const t=land=='start2'?0:Math.max(hill(x,z,19,20,10.5,land=='moon'?7:12),hill(x,z,28,13,7,land=='moon'?4:7));for(let y=0;y<t;y++)g.set(x,GY+y,z,y==t-1?(y>8&&land!='candy'?cell(1,CN.white):G):y>t-3?cell(1,CN[L.dirt]):cell(1,hash(x>>1,y,z>>1)>.6?CN.dark:CN.gray))}}
- const P=(x,z,r=0)=>new Pen((a,b,c,v)=>{if(rim(a,c))g.set(a,b,c,v)},x,g.top(x,z)||GY,z,r),on=(x,z)=>g.k(x,3,z)==1&&!POND(x,z);
- if(land=='meadow'){for(const[x,z]of[[12,48],[16,54],[10,40],[66,26],[60,64]])KITS.tree.f(P(x,z));for(const[x,z]of[[28,9],[36,8],[62,20]])KITS.pine.f(P(x,z));for(let i=0;i<70;i++){const x=6+hash(i,1)*68|0,z=6+hash(i,2)*68|0;if(rim(x,z,34)&&on(x,z)&&g.top(x,z)==GY)g.set(x,GY,z,cell(12,[9,2,8,0,10,1][i%6]))}}
- if(land=='snow'){for(const[x,z]of[[12,46],[15,52],[9,40],[35,8],[62,18],[67,26],[58,66],[64,60],[24,66],[20,62],[31,70]])KITS.pine.f(P(x,z));KITS.snowman.f(P(30,52));KITS.igloo.f(P(60,54))}
- if(land=='candy'){for(const[x,z,c]of[[12,46,'red'],[66,24,'purple'],[60,64,'sky'],[22,64,'orange'],[40,8,'lime']]){const p=P(x,z);p.box(0,0,0,0,5,0,'white',3).blob(0,8,0,2.9,2.9,.7,(a,b)=>(Math.round(Math.hypot(a,b-8))&1)?'white':c)}for(const[x,z]of[[14,56],[64,56],[30,66],[52,66],[60,18]]){const p=P(x,z);for(let y=0;y<8;y++)p.b(0,y,0,y%2?'red':'white',3);p.b(1,8,0,'red').b(0,8,0,'white').b(2,8,0,'white').b(2,7,0,'red',3)}for(let i=0;i<50;i++){const x=6+hash(i,1)*68|0,z=6+hash(i,2)*68|0;if(rim(x,z,34)&&on(x,z)&&g.top(x,z)==GY)g.set(x,GY,z,cell(3,[0,2,6,8,3,1][i%6]))}}
- if(land=='moon'){for(const[x,z,r]of[[58,24,6],[22,54,5],[56,58,7],[40,64,4],[62,42,4]])for(let a=-r-1;a<=r+1;a++)for(let b=-r-1;b<=r+1;b++){const d=Math.hypot(a,b);if(!rim(x+a,z+b,35))continue;if(d<r-.6){g.set(x+a,3,z+b,0);if(d<r-2.4)g.set(x+a,2,z+b,cell(1,CN.dark))}else if(d<r+.6)g.set(x+a,4,z+b,cell(1,CN.gray))}const p=P(40,40);p.b(0,0,0,'white',27).b(0,1,0,'white',27).b(0,2,0,'red',27)}}
+// The island itself: wide open grass with trees only along the edge. Saved worlds sit on top of this, so it must never change once people have them.
+// The Meadow has no hill and no pond at all: one huge flat field.
+function blank(g,land='meadow',pond=1){const L=LANDS[land]||LANDS.meadow,flat=land=='meadow';g.a.fill(0);for(let x=0;x<N;x++)for(let z=0;z<N;z++)if(rim(x,z)){g.set(x,0,z,cell(15));const w=pond&&!flat&&POND(x,z),G=cell(1,CN[L.g[hash(x>>2,5,z>>2)>.9?1:0]]);g.set(x,1,z,cell(1,CN[L.dirt]));g.set(x,2,z,cell(1,CN[w?'tan':L.dirt]));g.set(x,3,z,w?land=='snow'?cell(21,CN.sky):cell(10):G);
+  if(!flat&&rim(x,z,58)){const t=Math.max(hill(x,z,29,36,13,land=='moon'?8:13),hill(x,z,40,23,8,land=='moon'?4:7));for(let y=0;y<t;y++)g.set(x,GY+y,z,y==t-1?(y>8&&land!='candy'?cell(1,CN.white):G):y>t-3?cell(1,CN[L.dirt]):cell(1,hash(x>>1,y,z>>1)>.6?CN.dark:CN.gray))}}
+ const P=(x,z,r=0)=>new Pen((a,b,c,v)=>{if(rim(a,c))g.set(a,b,c,v)},x,g.top(x,z)||GY,z,r),
+ // things planted around the edge: a = degrees, 0 is right, 90 is the front, 270 is the back
+ edge=(list,f)=>list.forEach(([a,r],i)=>{const x=Math.round(MID+Math.cos(a/57.296)*r),z=Math.round(MID+Math.sin(a/57.296)*r);f(P(x,z),i,x,z)});
+ const wild=(n,put)=>{for(let i=0;i<n;i++){const a=hash(i,1)*360,r=50+hash(i,2)*8;edge([[a,r]],(p,_,x,z)=>{if(rim(x,z,59)&&g.k(x,3,z)==1&&g.top(x,z)==GY)put(x,z,i)})}};
+ if(flat){edge([[205,55],[222,54],[238,55],[262,55],[300,55],[322,54],[345,55]],p=>KITS.tree.f(p));edge([[213,56],[250,55],[281,56],[333,56]],p=>KITS.pine.f(p));wild(60,(x,z,i)=>g.set(x,GY,z,cell(12,[9,2,8,0,10,1][i%6])))}
+ if(land=='snow')edge([[168,54],[178,55],[188,53],[262,55],[276,55],[290,54],[305,55],[318,54],[332,55],[345,54],[145,56],[30,56]],p=>KITS.pine.f(p));
+ if(land=='candy'){edge([[172,54],[262,54],[300,54],[336,54],[40,55],[140,55]],(p,i)=>p.box(0,0,0,0,5,0,'white',3).blob(0,8,0,2.9,2.9,.7,(a,b)=>(Math.round(Math.hypot(a,b-8))&1)?'white':['red','purple','sky','orange','lime','blue'][i]));edge([[184,54],[281,54],[318,54],[24,55],[156,55]],p=>{for(let y=0;y<8;y++)p.b(0,y,0,y%2?'red':'white',3);p.b(1,8,0,'red').b(0,8,0,'white').b(2,8,0,'white').b(2,7,0,'red',3)});wild(44,(x,z,i)=>g.set(x,GY,z,cell(3,[0,2,6,8,3,1][i%6])))}
+ if(land=='moon'){for(const[x,z,r]of[[98,32,8],[108,58,5],[20,76,6]])for(let a=-r-1;a<=r+1;a++)for(let b=-r-1;b<=r+1;b++){const d=Math.hypot(a,b);if(!rim(x+a,z+b,59))continue;if(d<r-.6){g.set(x+a,3,z+b,0);if(d<r-2.4)g.set(x+a,2,z+b,cell(1,CN.dark))}else if(d<r+.6)g.set(x+a,4,z+b,cell(1,CN.gray))}P(64,34).b(0,0,0,'white',27).b(0,1,0,'white',27).b(0,2,0,'red',27)}}
 function castle(p){ // about 22 wide, front gate faces +z
  p.shell(-9,0,-5,9,5,6,stone);for(let x=-9;x<=9;x+=2)p.b(x,6,6,'gray').b(x,6,-5,'gray');for(let z=-5;z<=6;z+=2)p.b(-9,6,z,'gray').b(9,6,z,'gray');
  p.box(-2,0,6,1,3,6,0,0).box(-4,0,7,-3,6,7,stone).box(2,0,7,3,6,7,stone).box(-4,6,7,3,7,7,stone).b(-3,4,7,'yellow',7).b(2,4,7,'yellow',7);for(const x of[-4,-2,1,3])p.b(x,8,7,'gray');p.box(-2,5,7,1,5,7,'brown').b(-2,4,7,'brown').b(1,4,7,'brown');
@@ -110,33 +118,22 @@ function castle(p){ // about 22 wide, front gate faces +z
  tw(-10,6,9,'blue');tw(10,6,9,null);tw(-10,-6,11,'red');tw(10,-6,11,'red');
  p.shell(-4,0,-8,4,13,0,stone).box(-5,14,-9,5,14,1,stone).roof(-5,15,-9,5,1,'blue');for(const y of[4,9])for(const x of[-2,2])p.b(x,y,0,'sky',4).b(x,y+1,0,'sky',4);p.b(0,11,0,'yellow',7).b(0,0,0,'red',8).b(0,1,0,'red',9).b(0,7,0,'yellow',7);p.box(-1,2,1,1,2,1,'red',5);
  for(const x of[-7,7]){p.box(x,1,7,x,4,7,'red').b(x,2,7,'yellow')}}
-function starter(G){blank(G);const O=12,rim=(x,z,R)=>rim0(x+O,z+O,R&&R+11),g={set:(x,y,z,v)=>G.set(x+O,y,z+O,v),get:(x,y,z)=>G.get(x+O,y,z+O),k:(x,y,z)=>G.k(x+O,y,z+O)},put=(x,y,z,v)=>g.set(x,y,z,v),P=(x,z,r=0,y=GY)=>new Pen(put,x,y,z,r),path=(x,z)=>{for(const a of[0,1])if(rim(x+a,z)&&g.k(x+a,3,z)==1)g.set(x+a,3,z,cell(1,CN.tan))};
- for(let z=20;z<37;z++)path(27,z);for(let z=20;z<37;z++)path(26,z);for(let x=11;x<27;x++){path(x,33);path(x,34)}for(let z=29;z<34;z++)path(11,z);for(let x=28;x<38;x++){path(x,29);path(x,30)}
- castle(P(28,14));KITS.house.f(P(11,25));
- for(const[x,z]of[[1,36],[15,38],[-3,42],[3,46],[9,50],[22,56],[32,58],[39,40],[49,21]])KITS.tree.f(P(x,z));for(const[x,z]of[[43,9],[47,14],[5,31],[46,38],[50,6],[36,0],[-4,26],[-1,20]])KITS.pine.f(P(x,z));
- // mine cart loop that climbs a brick bridge
- const loop=[];const W=[[19,46],[36,46],[36,40],[19,40]];for(let i=0;i<4;i++){let[x,z]=W[i];const[a,b]=W[(i+1)%4],dx=Math.sign(a-x),dz=Math.sign(b-z);while(x!=a||z!=b){loop.push([x,z]);x+=dx;z+=dz}}
- loop.forEach(([x,z],i)=>{let h=0;if(z==46)h=Math.max(0,Math.min(4,Math.min(x-20,35-x)));const y=GY+h;if(!g.k(x,3,z))g.set(x,3,z,cell(1,CN.green));for(let q=GY;q<y;q++)g.set(x,q,z,q==y-1?cell(1,CN.orange):(x%4==0?cell(1,CN.brown):0));g.set(x,y,z,cell(x==27&&z==40?18:11,8,1))});
- P(0,0).b(24,0,38,'tan',13,0).b(33,0,38,'yellow',7);for(const[x,z]of[[25,22],[30,22],[25,28],[30,28],[25,35],[30,35]])P(x,z).b(0,0,0,'dark',16).b(0,1,0,'yellow',7);
- // dock and a boat-sized gap of water
- P(37,29).box(0,-1,0,3,-1,1,'brown').b(0,0,2,'brown',16).b(3,0,2,'brown',16).b(3,0,-1,'brown',16);
- const F=['pink','yellow','purple','red','white','orange'];for(let i=0;i<46;i++){const x=6+hash(i,1)*44|0,z=6+hash(i,2)*42|0;if(g.get(x,3,z)==cell(1,4)||g.get(x,3,z)==cell(1,3))if(!g.get(x,4,z)&&rim(x,z,23))g.set(x,4,z,cell(12,CN[F[i%6]]))}
- g.set(18,4,28,cell(17,0));g.set(20,4,30,cell(17,0));g.set(33,4,34,cell(17,1));g.set(22,4,26,cell(17,2));g.set(43,4,22,cell(14));
- // the farm in the front corner
- const B=new Pen((x,y,z,v)=>G.set(x,y,z,v),62,GY,57,3);KITS.barn.f(B);for(let x=46;x<=56;x++)for(const z of[60,70])if(G.k(x,3,z)==1)G.set(x,GY,z,cell(16,10));for(let z=61;z<70;z++)for(const x of[46,56])if(z!=65)G.set(x,GY,z,cell(16,10));
- for(let x=48;x<55;x++)for(let z=62;z<69;z+=2){G.set(x,3,z,cell(1,CN.brown));G.set(x,GY,z,cell(12,x%3?CN.yellow:CN.orange))}
- for(const[x,z,t]of[[51,58,2],[54,58,3],[49,58,3],[52,57,0]])G.set(x,GY,z,cell(17,t));
- // a footbridge over the river, and a cave in the hill with something inside
- for(let z=38;z<=45;z++){const y=z==38||z==45?0:1;for(const x of[65,66,67]){if(y)G.set(x,GY+y-1,z,cell(y&&(z==39||z==44)?1:5,CN.brown));}}for(const z of[39,41,42,44])for(const x of[65,67])G.set(x,GY+(z==39||z==44?1:0),z,cell(16,CN.brown));
- for(let z=18;z<32;z++)for(const x of[19,20])for(const y of[0,1,2])G.set(x,GY+y,z,0);for(let x=17;x<=22;x++)for(let z=17;z<=20;z++)for(let y=0;y<4;y++)G.set(x,GY+y,z,0);G.set(17,GY+1,17,cell(7,CN.orange));G.set(22,GY+1,20,cell(7,CN.orange));G.set(20,GY,17,cell(14));
- // empty plots with a sign: room on purpose
- for(const[x0,z0,w]of[[58,20,10],[22,62,9]]){for(let i=0;i<=w;i++)for(const[a,b]of[[i,0],[i,w],[0,i],[w,i]])if(G.k(x0+a,3,z0+b)==1)G.set(x0+a,3,z0+b,cell(1,CN.tan))}}
+// the castle island: the castle stands at the back, and everything in front of it is theirs to build on
+function starter(g){blank(g,'start');const put=(x,y,z,v)=>g.set(x,y,z,v),P=(x,z,r=0,y=GY)=>new Pen(put,x,y,z,r);
+ castle(P(64,25));for(let z=31;z<47;z++)for(const x of[62,63,64,65])if(g.k(x,3,z)==1&&(x<65||z<45)&&(x>62||z<45))g.set(x,3,z,cell(1,CN.tan));
+ for(const[x,z]of[[60,36],[67,36],[60,43],[67,43]])P(x,z).b(0,0,0,'dark',16).b(0,1,0,'yellow',7);put(59,GY,39,cell(13,CN.tan));
+ for(const[a,r,k]of[[176,54,'tree'],[186,53,'tree'],[196,55,'pine'],[168,56,'pine'],[300,54,'tree'],[309,55,'pine'],[318,53,'tree'],[328,55,'pine'],[338,54,'tree'],[346,56,'pine']])KITS[k].f(P(Math.round(MID+Math.cos(a/57.296)*r),Math.round(MID+Math.sin(a/57.296)*r)));
+ P(91,61).box(0,-1,0,5,-1,1,'brown').b(2,0,2,'brown',16).b(5,0,2,'brown',16).b(5,0,-1,'brown',16); // dock
+ for(let z=59;z<=66;z++){const y=z==59||z==66?0:1;for(const x of[114,115,116])if(y)put(x,GY,z,cell(z==60||z==65?1:5,CN.brown))}for(const z of[60,62,63,65])for(const x of[114,116])put(x,GY+1,z,cell(16,CN.brown)); // footbridge
+ for(let z=33;z<54;z++)for(const x of[29,30])for(const y of[0,1,2])put(x,GY+y,z,0);for(let x=27;x<=32;x++)for(let z=33;z<=36;z++)for(let y=0;y<4;y++)put(x,GY+y,z,0);put(27,GY+1,33,cell(7,CN.orange));put(32,GY+1,36,cell(7,CN.orange));put(30,GY,33,cell(14)); // cave with something inside
+ const F=['pink','yellow','purple','red','white','orange'];for(let i=0;i<34;i++){const x=50+hash(i,1)*28|0,z=34+hash(i,2)*9|0;if([3,4].includes(col(g.get(x,3,z)))&&!g.get(x,4,z))put(x,4,z,cell(12,CN[F[i%6]]))}
+ put(55,4,41,cell(17,0));put(57,4,44,cell(17,0));put(71,4,42,cell(17,1));put(54,4,45,cell(17,2));put(90,4,55,cell(14))}
 
 const ok=(d,l)=>{try{return typeof d?.L?.[l]=='string'?unpack(d.L[l]):new Map}catch{return new Map}};
-return(THREE,se,sn,land='start')=>{const g=new Grid;land=='start'?starter(g):blank(g,land,land!='moon');const c=[se?.C?.[land],sn?.C?.[land]].filter(Array.isArray).sort((a,b)=>b[0]-a[0])[0],cut=c?c[1]:0;
+return(THREE,se,sn,land='start')=>{se=bigMap(se);sn=bigMap(sn);const g=new Grid;land=='start'?starter(g):blank(g,land,land!='moon');const c=[se,sn].map(s=>s?.C?.[land]).filter(Array.isArray).sort((a,b)=>b[0]-a[0])[0],cut=c?c[1]:0;
  for(const[i,x]of merge(ok(se,land),ok(sn,land)))if(x[1]>=cut&&i<g.a.length)g.a[i]=x[0];
  // two cells of the world become one small brick, and only bricks that can be seen are kept
- const Q=2,M=Math.floor(N/Q),Y0=2,HH=Math.ceil((H-Y0)/Q),D=new Int8Array(M*M*HH).fill(-1),at=(x,y,z)=>x<0||z<0||y<0||x>=M||z>=M||y>=HH?-1:D[x+z*M+y*M*M];
+ const Q=3,M=Math.floor(N/Q),Y0=2,HH=Math.ceil((H-Y0)/Q),D=new Int8Array(M*M*HH).fill(-1),at=(x,y,z)=>x<0||z<0||y<0||x>=M||z>=M||y>=HH?-1:D[x+z*M+y*M*M];
  const SK=k=>k==0||k==17||k==18||k==12||k==13||k==22||k==27;
  for(let y=0;y<HH;y++)for(let z=0;z<M;z++)for(let x=0;x<M;x++){const n={};let t=0;for(let b=Q-1;b>=0;b--)for(let c=0;c<Q;c++)for(let a=0;a<Q;a++){const v=g.get(x*Q+a,Y0+y*Q+b,z*Q+c),k=v&31;if(SK(k))continue;const q=k==10?16:k==7||k==29?17:k==4?18:k==15?12:k==11?13:col(v);n[q]=(n[q]||0)+1+b*(y?.4:5);t++}
   if(t>=2){let b=-1;for(const q in n)if(b<0||n[q]*(q==17?3:1)>n[b]*(b==17?3:1))b=+q;D[x+z*M+y*M*M]=b}}

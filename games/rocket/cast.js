@@ -5,7 +5,7 @@ const CAST={
  pixie:{name:'Pixie',skin:'#f8cdac',hair:'#4a2d22',style:'pony',top:'#f79ab8',rib:1,ruffle:1,locket:1,legs:'#b3213c',shoe:'#fff',size:.84},
  sparky:{name:'Sparky',skin:'#ffdcc4',hair:'#e39a58',style:'ringlets',top:'#f7a8d4',tee:1,star:1,legs:'#f6dfd0',shoe:'#b98cf0',size:.82,joy:1},
  blaze:{name:'Blaze',skin:'#ffdcc4',hair:'#c8642c',style:'short',top:'#7ea6c4',hoodie:1,legs:'#33323f',shoe:'#2f9df0',size:.88},
- chris:{name:'Chris',skin:'#fbcfb0',hair:'#8f6040',style:'swept',beard:'#d9501f',top:'#dd4257',tee:1,legs:'#4d4b47',shoe:'#3a4356',size:1}};
+ chris:{name:'Chuck',skin:'#fbcfb0',hair:'#8f6040',style:'swept',beard:'#d9501f',top:'#dd4257',tee:1,legs:'#4d4b47',shoe:'#3a4356',size:1}};
 const INK='#231a3a';
 const shade=(h,k)=>{if(h.length==4)h='#'+[...h.slice(1)].map(c=>c+c).join('');const n=parseInt(h.slice(1,7),16);return'#'+[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(k>0?v+(255-v)*k:v*(1+k)))).toString(16).padStart(2,'0')).join('')};
 function pen(g,ow){

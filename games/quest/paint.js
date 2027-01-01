@@ -108,6 +108,8 @@ function drawRoom(g,s,t,plain){const h=s.h,S=G.S,who=S.who,lights=[[h.x,h.y-8,h.
     if(k=='E'){const q=6+Math.sin(tt*4)*1;F(g,B(X,Y,16,16,2),'#ffe27a90');if(x==5){L(g,O(X+16,Y+8,q+6,q),'#fff6c0',1.4);lights.push([X+16,Y+8,34])}}
     if(k=='o'){const on=s.blocks.some(b=>b.x==x&&b.y==y);C(g,B(X+1,Y+1,14,14,2),'#c98a2a',.7);C(g,B(X+3,Y+3,10,on?10:9,1.5),on?'#ffe27a':'#ffc933',.8,.6)}}));
   if(indoor)door(g,s);fxLow(g,s,tt);
+  // cold light and cloud shadows lie on the ground, never over a face
+  if(!indoor&&!plain){const cold=Math.max(0,4-S.embers)*.045;g.fillStyle=`rgba(30,50,130,${cold})`;g.fillRect(0,0,192,144);if(!still){g.globalAlpha=.17;for(let i=0;i<3;i++)g.drawImage(cloudS,((t*6+i*130)%420)-190,-20+i*44,230,100);g.globalAlpha=1}}
   // light beams
   for(const p of s.beams){g.save();g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round';const d='M'+p.map(q=>`${q[0]} ${q[1]-2}`).join('L');for(const[c,w]of[['#ffd86a30',9],['#ffe9a060',5],['#fffbe0',1.8]])L(g,d,c,w+Math.sin(tt*8)*.4);g.restore();for(const q of p)lights.push([q[0],q[1],20]);for(let i=1;i<p.length;i++)lights.push([(p[i][0]+p[i-1][0])/2,(p[i][1]+p[i-1][1])/2,26])}
   M.forEach((r,y)=>r.forEach((k,x)=>{const X=x*16+8,Y=y*16+13,id=x+','+y;
@@ -152,7 +154,7 @@ function drawRoom(g,s,t,plain){const h=s.h,S=G.S,who=S.who,lights=[[h.x,h.y-8,h.
   if(indoor){const H=TH[s.th];dg.globalCompositeOperation='source-over';dg.clearRect(0,0,192,144);dg.fillStyle=H.dark;dg.fillRect(0,0,192,144);dg.globalCompositeOperation='destination-out';if(q&&!q.gone)lights.push([q.x,q.y-22,58]);
     for(const[x,y,r]of lights){const z=dg.createRadialGradient(x,y,r*.2,x,y,r*1.5);z.addColorStop(0,'#000f');z.addColorStop(.5,'#000a');z.addColorStop(1,'#0000');dg.fillStyle=z;dg.fillRect(x-r*1.5,y-r*1.5,r*3,r*3)}
     g.drawImage(dark,-2,-2,196,148);g.globalCompositeOperation='lighter';for(const[x,y,r]of lights)if(r>40&&r!=58)g.drawImage(glow,x-r,y-r,r*2,r*2);g.globalCompositeOperation='source-over'}
-  else{const cold=Math.max(0,4-S.embers)*.045;g.fillStyle=`rgba(30,50,130,${cold})`;g.fillRect(0,0,192,144);if(S.embers>3){g.fillStyle='#ffb04a18';g.fillRect(0,0,192,144)}
+  else{if(S.embers>3){g.fillStyle='#ffb04a18';g.fillRect(0,0,192,144)}
     if(!still){const[c,n]=WEATHER[s.th];for(let i=0;i<n;i++){const v=s.th=='snow'?14:s.th=='ash'?-7:5,y=((rnd(i)*160+t*v*(1+rnd(i,2)))%160+160)%160-8,x=(rnd(i,5)*200+Math.sin(t*.7+i)*9+t*3)%200-4;g.globalAlpha=.75;F(g,O(x,y,.7+rnd(i,7)*.8),c)}g.globalAlpha=1}}}
 // ---- atmosphere
 const cloudS=(()=>{const c=document.createElement('canvas');c.width=180;c.height=90;const g=c.getContext('2d');g.filter='blur(6px)';g.fillStyle='#12305a';for(const[x,y,a,b]of[[60,50,44,22],[95,38,40,24],[125,54,38,20]]){g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()}return c})();
@@ -161,7 +163,7 @@ function fxLow(g,s,t){const M=s.m,wet=[];M.forEach((r,y)=>r.forEach((k,x)=>{if(k
   if(s.th=='tide'){g.save();g.globalCompositeOperation='lighter';for(let i=0;i<9;i++){const x=16+rnd(i,2)*150,y=22+rnd(i,3)*104,r=8+rnd(i,4)*8+Math.sin(t*1.3+i)*2;L(g,`M${x-r} ${y}Q${x-r*.3} ${y-r*.6+Math.sin(t*2+i)*2} ${x} ${y}T${x+r} ${y+Math.cos(t+i)*2}`,'#5fd0ff26',1.6)}g.restore()}
   if(s.th=='frost'||s.th=='snow')for(let i=0;i<9;i++){const u=(t*.7+rnd(i)*4)%4;if(u<1){g.globalAlpha=Math.sin(u*3.14);at(g,rnd(i,11)*180+6,rnd(i,12)*110+20,.45,g=>C(g,STAR,'#ffffff',0,0),u);g.globalAlpha=1}}}
 function fxHigh(g,s,t,lights){const M=s.m,ind=s.id[0]=='d';if(still)return;
-  if(!ind){g.globalAlpha=.16;for(let i=0;i<3;i++)g.drawImage(cloudS,((t*6+i*130)%420)-190,-20+i*44,230,100);g.globalAlpha=1;
+  if(!ind){
     g.save();g.globalCompositeOperation='lighter';if(!['ash','snow'].includes(s.th))for(let i=0;i<5;i++){const x=i*46-30+Math.sin(t*.13+i)*10,w=12+rnd(i)*16,a=.045+.035*Math.sin(t*.5+i*1.9);const q=g.createLinearGradient(x,0,x+50,120);q.addColorStop(0,`rgba(255,240,170,${a*2})`);q.addColorStop(1,'rgba(255,240,170,0)');g.fillStyle=q;g.beginPath();g.moveTo(x,-4);g.lineTo(x+w,-4);g.lineTo(x+w+74,140);g.lineTo(x+54,140);g.fill()}
     for(const[x,y,r]of lights.slice(1))if(r>20)g.drawImage(glow,x-r*.8,y-r*.8,r*1.6,r*1.6);if(s.h.fire||has('crown'))g.drawImage(glow,s.h.x-26,s.h.y-34,52,52);
     if(s.th=='woods'||s.th=='meadow')for(let i=0;i<7;i++){const x=96+Math.sin(t*.3+i*2.2)*84,y=72+Math.cos(t*.23+i*1.7)*56,a=.5+.5*Math.sin(t*2.4+i*2);g.globalAlpha=a;g.drawImage(glow,x-7,y-7,14,14);F(g,O(x,y,.8),'#fff6b0')}g.restore();g.globalAlpha=1}

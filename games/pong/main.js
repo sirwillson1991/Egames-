@@ -1,7 +1,7 @@
 // Menus, saving, controls and the game loop.
 const el=s=>document.querySelector(s);
 const blank=()=>({stars:[0,0,0,0,0,0,0,0],run:0,rally:0,ko:0,skin:0});
-let SAVE={who:'hero',level:0,p:{hero:blank(),nate:blank()},vs:{hero:0,nate:0},retro:0},ME=null;
+let SAVE={who:'hero',level:0,p:{hero:blank(),nate:blank()},vs:{hero:0,nate:0},retro:0,tips:0},ME=null;
 const keep=()=>EG.save(SAVE),sum=p=>p.stars.reduce((a,b)=>a+b,0),clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 // numbers compared on the E Games leaderboard (in the lobby only the signed-in player's own numbers are sent)
 const STAT={bolts:{name:'Tour bolts'},rally:{name:'Longest rally'},ko:{name:'Fastest win',low:true},h2h:{name:'Head-to-head wins'}};
@@ -29,6 +29,9 @@ function intro(mode,a){next={mode,a};show('versus');const b=BEST[a],foe=mode=='v
   fill('#foe',pic(foe,190));fill('#mine',pic(SAVE.who,190));fill('#ann',pic('chris',92));el('#annn').textContent=CastKit.CAST.chris.name+' on the mic';el('#foen').textContent=nm(foe);el('#minen').textContent=NAME[SAVE.who];el('#place').textContent=b.place;
   el('#quote').textContent=mode=='vs'?'One phone, two paddles. Sit across from each other!':'“'+(a==6?SAY[foe]:b.say)+'”';el('#trick').textContent=mode=='vs'?(a==0?'Brick walls guard both goals.':a==1?'Posts narrow both goals.':a==5?'Fireballs fly at both of you.':a==7?'Glitter clouds drift through the middle and hide the ball.':b.trick.replace(', and his super makes it vanish','').replace('First to 7, with','With')):b.trick;v.classList.remove('in');void v.offsetWidth;v.classList.add('in');SFX.fire()}
 function begin(mode,a){newGame(mode,a,SAVE.who,mode=='tour'?SAVE.level:1,P().skin);if(mode=='vs')G.op.skin=SAVE.p[G.op.who].skin;retro=SAVE.retro;song=G.arena;musicOn=true;heat=0;step16=0;ended=0;ptr.clear();paused=false;show('');focus()}
+// tips: 0 = show how to move, 1 = show the super, 2 = done
+let moved=0;const tipOn=()=>G.mode=='demo'||G.mode=='vs'||cur||SAVE.tips>1?'':SAVE.tips==0?(G.phase!='end'?'move':''):G.me.charge>=100&&!G.me.armed&&(G.phase=='play'||G.phase=='serve')?'super':'';
+function tips(){if(SAVE.tips==0){moved+=Math.abs(G.me.v)>60&&G.phase!='count'?1:0;if(moved>70){SAVE.tips=1;keep()}}else if(SAVE.tips==1&&G.me.armed){SAVE.tips=2;keep()}}
 let ended=0,resId=0;
 function results(){ended=1;musicOn=false;const g=G,p=P(),w=g.winner,h=el('#result'),me=w==g.me;let title,sub,rec=[],nextBtn=null,face_=SAVE.who;
   if(g.bestRally>p.rally&&g.mode!='vs'){p.rally=g.bestRally;report('rally',p.rally);rec.push('New longest rally!')}
@@ -36,7 +39,7 @@ function results(){ended=1;musicOn=false;const g=G,p=P(),w=g.winner,h=el('#resul
       if(first)rec.push(`You won the ${PADS[g.arena+1].n} paddle!`);if(first&&g.arena==6)rec.push('Old-school green screen unlocked!');
       const s=Math.round(g.clock);if(!p.ko||s<p.ko){p.ko=s;report('ko',s)}
       title=g.arena==6?'World champion!':`You beat ${nm(g.foe)}!`;sub=g.level<2?`Win on ${LV[g.level+1].n} for another bolt.`:'All three bolts. Nothing left to prove here.';nextBtn=g.arena!=FINAL?'Next boss':null}
-    else{title=`${nm(g.foe)} wins`;sub=g.lim-g.me.score==1?'One point away. Run it back!':'Tip: hit with the middle of your paddle to charge your super faster.';face_=g.foe}}
+    else{title=`${nm(g.foe)} win${g.foe=="duo"?"":"s"}`;sub=g.lim-g.me.score==1?'One point away. Run it back!':'Tip: hit with the middle of your paddle to charge your super faster.';face_=g.foe}}
   if(g.mode=='vs'){SAVE.vs[w.who]++;if(ME.solo?w.who=='hero':w.who==SAVE.who)report('h2h',SAVE.vs[w.who]);face_=w.who;title=`${NAME[w.who]} wins!`;sub=`All time: E ${SAVE.vs.hero}, Nate Daddy ${SAVE.vs.nate}`}
   if(g.mode=='run'){if(g.pts>p.run){p.run=g.pts;rec.unshift('New best score!')}title=g.pts.toLocaleString()+' points';const o=SAVE.p[g.who=='hero'?'nate':'hero'].run,on=NAME[g.who=='hero'?'nate':'hero'];sub=o?(p.run>o?`You lead ${on} by ${(p.run-o).toLocaleString()}.`:`${on} still leads with ${o.toLocaleString()}.`):`Your best is ${p.run.toLocaleString()}. Now make ${on} try to beat it.`}
   const mine=g.mode=='vs'?(SAVE.who==g.me.who?g.me:g.op):g.me,pay=payout(g,mine),box=el('#rpay'),line=(n,why)=>{const d=document.createElement('div');d.innerHTML=`<b>+${+n||0}</b><i class="st star on"></i> `;d.append(why||'');return d};
@@ -44,7 +47,7 @@ function results(){ended=1;musicOn=false;const g=G,p=P(),w=g.winner,h=el('#resul
   // only Thunder Run counts as the game's score. Matches pay stars with a score of 0.
   EG.score(g.mode=='run'?g.pts:0,pay,g.mode=='run'?g.pts.toLocaleString()+' points':g.mode=='vs'?'Two player match':me?'Beat '+nm(g.foe):'Lost to '+nm(g.foe)).then(r=>{if(r&&id==resId)box.replaceChildren(line(r.earned,''),...(r.bonus||[]).map(b=>line(b.n,b.why)))});
   keep();(g.mode=='tour'&&!me||g.mode=='run'&&!rec.length?SFX.lose:SFX.win)();
-  fill('#rface',pic(face_,150));el('#rtitle').textContent=title;el('#rsub').textContent=sub;el('#rstars').innerHTML=g.mode=='tour'&&me?stars(g.level+1):'';
+  const party=g.mode=='vs'||me&&g.mode=='tour'||g.mode=='run'&&rec.length>0;fill('#rface',pic(face_,150));h.classList.toggle('party',party);fill('#conf',...(party&&!still?Array.from({length:34},(_,i)=>{const c=document.createElement('i');c.style.cssText=`left:${rnd(i)*100}%;background:${['#ffe45c','#ff6fae','#45c8ff','#6fe05f','#ff8a24'][i%5]};animation-delay:${-rnd(i,2)*4}s;animation-duration:${2.6+rnd(i,3)*2.4}s;width:${8+rnd(i,4)*8}px`;return c}):[]));el('#rtitle').textContent=title;el('#rsub').textContent=sub;el('#rstars').innerHTML=g.mode=='tour'&&me?stars(g.level+1):'';
   fill('#rrec',...rec.map(t=>{const d=document.createElement('p');d.textContent=t;return d}));
   const m=Math.floor(g.clock/60),s=Math.floor(g.clock%60);el('#rstats').innerHTML=(g.mode=='run'?[['Hits',g.hits],['Perfect hits',g.me.perfect],['Time',m+':'+String(s).padStart(2,'0')]]:[['Score',g.me.score+' to '+g.op.score],['Longest rally',g.bestRally],g.mode=='vs'?['Time',m+':'+String(s).padStart(2,'0')]:['Perfect hits',g.me.perfect]]).map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('');
   el('#rnext').hidden=!nextBtn;el('#rnext').className=nextBtn?'go':'';el('#ragain').className=nextBtn?'alt':'go';show('result')}
@@ -81,6 +84,6 @@ let last=0;
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.034,(t-last)/1000||.016);last=t;
   if(!paused){if(!cur&&G.mode!='demo')drive(dt);if(G.mode=='demo'||!cur)step(dt);else if(G.phase=='end')step(dt);
     for(const[k,d]of G.ev){if(k=='full')SFX.ready();else if(k=='arena'){song=G.arena;SFX.go()}else SFX[k]?.(d||0)}G.ev=[];heat=G.rally;
-    if(G.phase=='end'&&!ended&&G.pt>1.5)results()}
+    if(!cur&&G.mode!='vs')tips();if(G.phase=='end'&&!ended&&G.pt>1.5)results()}
   if(cur!='versus')render()}
 fit();demo();show('wait');EG.ready().then(m=>{load(m);menu()});document.fonts?.load('20px "Lilita One"').catch(()=>{});requestAnimationFrame(frame);

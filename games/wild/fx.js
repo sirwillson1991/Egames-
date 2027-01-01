@@ -12,7 +12,7 @@ const lines=(g,s,w,z,wt=800)=>{g.font=`${wt} ${z}px ${F_}`;const O=[];let L='';f
 const wrap=(g,s,x,y,w,z,lh,c,n=1e9,al='left')=>{const O=lines(g,s,w,z);g.textAlign=al;g.textBaseline='middle';g.fillStyle=col(g,c);let sh=0;O.forEach((L,i)=>{const k=clamp(n-sh,0,L.length);if(k)g.fillText(al=='center'?L.trim():L.slice(0,k),x,y+i*lh);sh+=L.length});return O.length};
 const box=(g,x,y,w,h,r,c,l=DK,lw=2)=>{g.beginPath();g.roundRect(x,y,Math.max(.1,w),h,r);g.fillStyle=c.addColorStop?c:col(g,c);g.fill();if(l){g.strokeStyle=col(g,l);g.lineWidth=lw;g.stroke()}};
 const grad=(g,x0,y0,x1,y1,...c)=>{const G=g.createLinearGradient(x0,y0,x1,y1);c.forEach((k,i)=>G.addColorStop(i/(c.length-1),k));return G};
-const glowAt=(g,x,y,r,c,al='cc')=>{const G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,c+al);G.addColorStop(1,c+'00');g.fillStyle=G;g.fillRect(x-r,y-r,r*2,r*2)};
+const glowAt=(g,x,y,r,c,al='cc')=>{if(!(r>0))return;const G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,c+al);G.addColorStop(1,c+'00');g.fillStyle=G;g.fillRect(x-r,y-r,r*2,r*2)};
 // white version of a creature for flashes and growing up
 const white=(id,px,c='#fffbe0')=>{const K='W'+id+(px|0)+c;if(cache[K])return cache[K];const o=document.createElement('canvas');o.width=o.height=px|0;const g=o.getContext('2d');g.drawImage(mon(id,px),0,0,o.width,o.height);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,px,px);return cache[K]=o};
 // ---------- particles

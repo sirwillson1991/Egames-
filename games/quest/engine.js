@@ -61,7 +61,7 @@ function revive(){const s=G.s,S=G.S;S.hp=S.max;const fire=0;load(s.id,s.ex,s.ey,
 
 // ---- giving things
 const GIFT={key:['A small key!','It opens a locked door in this temple.'],bkey:['The boss key!','It opens the big door. Deep breath.'],lantern:['A Lost Lantern!','A window in the village will light up tonight.'],heart:['A Heart of Hearthmoor!','You can take one more hit.'],lens:['The Old Green Lens!','The whole world looks like an old handheld game. Switch it on or off in the menu.'],
- horn:['The Gust Horn!','Press the item button to blow. It pushes flames across gaps, spins windmills and clears fog.'],frog:['Lickety the Hop Frog!','Press the item button to shoot his tongue. He grabs posts, levers, lanterns and crab ships. He says you taste like boots.'],plate:['The Sunplate!','Hold the item button to raise it. It bounces light and steam the way you face. On ice, it is a sled.']};
+ horn:['The Gust Horn!','Press B to blow. It pushes flames across gaps, spins windmills and clears fog.'],frog:['Lickety the Hop Frog!','Press B to shoot his tongue. He grabs posts, levers, lanterns and crab ships. He says you taste like boots.'],plate:['The Sunplate!','Hold B to raise it. It bounces light and steam the way you face. On ice, it is a sled.']};
 function give(k){const S=G.S,s=G.s,d=dun(s.id);let m=/^gems/.test(k)?[k.slice(4)+' gems!','Cha-ching.']:GIFT[k];
   if(/^gems/.test(k))addGems(+k.slice(4));
   if(k=='key')S.keys[d]=(S.keys[d]||0)+1;if(k=='bkey')set(d+'|bkey');if(k=='lantern')set(s.id+'|L:chest');if(k=='lens')set('lens');
@@ -71,6 +71,21 @@ function give(k){const S=G.S,s=G.s,d=dun(s.id);let m=/^gems/.test(k)?[k.slice(4)
 function lantern(s,x,y){const f=s.id+`|L:${x},${y}`;if(has(f))return;set(f);HOOK.tune('lantern');bits(s,x*16+8,y*16+6,'#ffae1f',14);say(s,`Lost Lantern ${lanternCount(G.S)} of ${LANTERNS}!`);HOOK.save()}
 
 // ---- buttons
+// A is the sword. B does what helps right here: it uses the item that fits what the hero is facing, otherwise it dashes.
+const I_=S=>S.items[S.items.length-1]||null;
+function helps(){const s=G.s,S=G.S,h=s.h,I=S.items;if(!I.length||s.over||h.fall)return null;
+  const[vx,vy]=DIR[h.d],c=h.x>>4,r=h.y-5>>4,has_=k=>I.includes(k),any=k=>s.m.some(q=>q.some(t=>k.includes(t)));
+  if(has_('plate')&&!s.won){if(s.shots.some(a=>a.steam&&!a.back)||s.boss?.k=='wyrm'&&s.boss.st=='steam')return'plate';
+    if(s.bt?.[c+','+r]&&(s.R.open?.includes('crystals')&&!s.solved||any('iu')))return'plate';
+    if(T(s,c,h.y-3>>4)=='_'&&!s.foes.length)return'plate'}
+  const q=s.boss;if(has_('frog')&&q?.k=='pinch'&&q.shell&&q.st=='stuck'){const dx=q.x-h.x,dy=q.y-22-(h.y-5);if(dx*vx+dy*vy>0&&Math.abs(dx*vy-dy*vx)<30)return'frog'}
+  for(const f of s.foes){const dx=f.x-h.x,dy=f.y-h.y,a=dx*vx+dy*vy,b=Math.abs(dx*vy-dy*vx);if(a<0||b>12||f.stun||f.tip)continue;if(f.k==4&&!f.open&&a<56&&(has_('horn')||has_('frog')))return has_('horn')?'horn':'frog';if(f.k==2&&f.sh&&a<60&&has_('frog'))return'frog'}
+  if(has_('horn')&&!s.angry&&s.R.npc?.some(n=>n.k=='chicken'&&(n.x-c)*vx+(n.y-r)*vy>0&&Math.abs(n.x-c)+Math.abs(n.y-r)<5))return'horn';
+  let carry=h.fire>0,wind=has_('horn'),reach=has_('frog');const mirrors=any('yz');
+  for(let k=1;k<9&&(wind||reach);k++){const X=c+vx*k,Y=r+vy*k,t=T(s,X,Y);if(t===undefined)break;
+    if(wind){if('#XKDO:'.includes(t))wind=false;if(t=='t')carry=1;if(carry&&(t=='u'||t=='b')&&k>1||t=='v'||t=='m'&&(!s.solved&&!s.mill||mirrors&&!s.solved))return'horn'}
+    if(reach){if(t=='P'&&k>1||t=='L'&&k>1||t=='l'&&k>1&&!s.lever[X+','+Y]||t=='W'&&k>1)return'frog';if(k>6||'#XtujChmiSyzcKDOvbPlW'.includes(t))reach=false}}
+  return null}
 function press(k){const s=G.s,S=G.S;if(!s||G.talk||G.slide||G.warp)return;const h=s.h;
   if(s.over){if(s.over>40)revive();return}if(s.won&&s.won<60||h.fall||h.tongue||h.blow)return;
   if(k=='a'){const[vx,vy]=DIR[h.d],c=h.x+vx*12>>4,r=h.y-5+vy*13>>4,t=T(s,c,r),n=s.R.npc?.find(n=>n.x==c&&n.y==r);
@@ -78,7 +93,8 @@ function press(k){const s=G.s,S=G.S;if(!s||G.talk||G.slide||G.warp)return;const 
     if(t=='C'){s.m[r][c]='c0';set(s.id+'|c');give(s.R.chest);return}
     if(t=='X'&&s.R.props?.some(p=>p[0]=='hearth')&&c>4&&c<7){HOOK.say([{w:'flick',t:S.embers?`The great hearth has ${S.embers} of 4 Embers back. I can feel my eyebrows again.`:'The great hearth is stone cold. It needs four Embers. So do I.'}]);return}
     if(!h.sw&&!h.shield){h.sw=17;h.did=new Set;HOOK.sfx(h.fire?'fireswing':'swing')}}
-  if(k=='b'&&!h.da&&!h.cool){if(S.dare?.rule=='nodash'){say(s,'No dashing. That was the dare!');return}h.da=20;h.cool=34;HOOK.sfx('dash')}
+  if(k=='b'){const u=helps()||(h.mv||s.boss&&!s.won||s.foes.length?null:S.cur||I_(S));if(u){S.cur=u;if(u=='plate')h.held=1;else if(!h.sw&&!h.shield)k='c';else return}}
+  if(k=='b'&&!h.held&&!h.da&&!h.cool){if(S.dare?.rule=='nodash'){say(s,'No dashing. That was the dare!');return}h.da=20;h.cool=34;HOOK.sfx('dash')}
   if(k=='c'&&S.cur){if(S.cur=='horn')blow(s);if(S.cur=='frog'){h.tongue={d:h.d,len:4,out:1};HOOK.sfx('tongue')}}}
 function blow(s){const h=s.h,[vx,vy]=DIR[h.d];h.blow=26;HOOK.sfx('horn');const c=h.x>>4,r=h.y-5>>4;let carry=h.fire>0;
   for(let k=1;k<9;k++){const X=c+vx*k,Y=r+vy*k,t=T(s,X,Y);if(t===undefined||'#XKDO:'.includes(t))break;
@@ -121,7 +137,7 @@ function step(){const s=G.s,S=G.S,K=G.K;if(!s)return;
   const tile=T(s,h.x>>4,h.y-3>>4);
   if(h.tongue){lick(s);finish(s);return}
   // moving
-  let dx=(K.right?1:0)-(K.left?1:0),dy=(K.down?1:0)-(K.up?1:0);h.mv=dx||dy?1:0;h.shield=K.c&&S.cur=='plate'&&!h.sw&&!h.da?1:0;
+  let dx=(K.right?1:0)-(K.left?1:0),dy=(K.down?1:0)-(K.up?1:0);h.mv=dx||dy?1:0;if(!K.b)h.held=0;h.shield=(K.c||h.held)&&S.cur=='plate'&&!h.sw&&!h.da?1:0;
   const ice=tile=='_',old=h.d;
   if(h.mv&&!h.sw&&!h.blow){if(!(dx&&dy)||!(DIR[h.d][0]==dx||DIR[h.d][1]==dy))h.d=dx&&!(dy&&h.shield)?(dx>0?'right':'left'):dy?(dy>0?'down':'up'):h.d}
   if(h.d!=old)h.turn=10;if(h.turn)h.turn--;
@@ -179,8 +195,8 @@ function lick(s){const h=s.h,g=h.tongue,[vx,vy]=DIR[g.d];
 function burnAndMelt(s){
   for(const id in s.burn){const[x,y]=id.split(',').map(Number);if(s.t%4==0)s.bits.push({x:x*16+4+Math.random()*8,y:y*16+6,vx:0,vy:-.9,c:'#ffae1f',l:18});if(--s.burn[id]==16)for(const[a,c]of Object.values(DIR))if(T(s,x+a,y+c)=='b')s.burn[(x+a)+','+(y+c)]??=30;if(s.burn[id]<1){delete s.burn[id];s.m[y][x]='.';HOOK.sfx('burn')}}
   for(const id in s.melt){const[x,y]=id.split(',').map(Number);if(s.t%4==0)s.bits.push({x:x*16+2+Math.random()*12,y:y*16+10,vx:0,vy:.2,c:'#bfe8ff',l:14});if(--s.melt[id]==20)for(const[a,c]of Object.values(DIR))if(T(s,x+a,y+c)=='i')s.melt[(x+a)+','+(y+c)]??=40;if(s.melt[id]<1){delete s.melt[id];s.m[y][x]='.';HOOK.sfx('melt')}}}
-function beams(s){s.beams=[];const h=s.h,hx=h.x>>4,hy=h.y-5>>4;s.m.forEach((q,y)=>q.forEach((k,x)=>{if(k!='S')return;let d=x==1?[1,0]:[0,1],c=x,r=y,pts=[[x*16+8,y*16+8]],used=0;
-  for(let n=0;n<60;n++){c+=d[0];r+=d[1];const t=T(s,c,r);if(t===undefined)break;
+function beams(s){s.beams=[];s.bt={};const h=s.h,hx=h.x>>4,hy=h.y-5>>4;s.m.forEach((q,y)=>q.forEach((k,x)=>{if(k!='S')return;let d=x==1?[1,0]:[0,1],c=x,r=y,pts=[[x*16+8,y*16+8]],used=0;
+  for(let n=0;n<60;n++){c+=d[0];r+=d[1];const t=T(s,c,r);if(t===undefined)break;s.bt[c+','+r]=1;
     if(h.shield&&!used&&c==hx&&r==hy&&!h.tongue){used=1;pts.push([c*16+8,r*16+8]);d=DIR[h.d];continue}
     if(t=='y'||t=='z'){pts.push([c*16+8,r*16+8]);d=t=='y'?[-d[1],-d[0]]:[d[1],d[0]];continue}
     if(t=='c'){if(!s.lit[c+','+r]){s.lit[c+','+r]=1;HOOK.sfx('crystal');bits(s,c*16+8,r*16+6,'#fff3b0',12)}pts.push([c*16+8,r*16+8]);break}

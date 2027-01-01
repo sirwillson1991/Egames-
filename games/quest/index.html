@@ -12,31 +12,26 @@ button{font-size:20px;color:var(--ink);background:var(--gold);border:3px solid v
 button:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffffff60,0 1px 0 #0008}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button[disabled]{opacity:.45}
 button.q{background:#5a3468;color:var(--cream);box-shadow:inset 0 2px 0 #ffffff30,0 4px 0 #0008}
 canvas{display:block}
-#app{position:fixed;inset:0;display:grid;background:linear-gradient(#f0543c,#d83424 60%,#b02822);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#top{grid-area:top;position:relative;background:var(--ink);border:3px solid var(--ink);border-radius:8px;overflow:hidden;justify-self:center;width:var(--w);height:var(--h)}
+#app{position:fixed;inset:0;display:grid;background:radial-gradient(120% 70% at 50% 30%,#4a2860,#2c1640 62%,#1f0f2e);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#top{container-type:inline-size;grid-area:top;position:relative;background:var(--ink);overflow:hidden;justify-self:center;width:var(--w);height:var(--h);box-shadow:0 0 0 3px var(--ink),0 0 0 5px #8a5aa0,0 10px 26px #0009}
 #cv{width:100%;height:100%}
-#hud{grid-area:hud;display:flex;align-items:center;gap:10px;padding:0 10px;background:#8e1c22;border-block:3px solid var(--ink);font:800 19px "Grenze Gotisch",serif;overflow:hidden}
-#hearts{flex:1;display:flex;flex-wrap:wrap;gap:1px;min-width:0}#hearts svg{width:20px;height:18px}
-.n{display:flex;align-items:center;gap:3px;white-space:nowrap}.n canvas{width:22px;height:22px}
+#hearts{grid-area:hearts;display:flex;flex-wrap:wrap;gap:2px;align-items:center;align-content:center;min-width:0}#hearts svg{width:23px;height:21px}
+#bits{grid-area:bits;z-index:1;display:flex;align-items:center;gap:12px;font:800 21px "Grenze Gotisch",serif}
+.n{display:flex;align-items:center;gap:4px;white-space:nowrap}.n canvas{width:24px;height:24px}
 #timer{color:var(--gold);font-variant-numeric:tabular-nums}
-#sub{grid-area:sub;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px;min-height:0}
-#mini{position:relative;border:3px solid var(--ink);border-radius:8px;overflow:hidden;background:#1c7f9c;min-height:0;cursor:pointer}#mc{position:absolute;inset:0;width:100%;height:100%}
-#goal{position:absolute;left:0;right:0;bottom:0;background:#25102fd8;padding:4px 8px;font-weight:700;font-size:15px;line-height:1.2}
-#tools{display:grid;grid-template-columns:52px 52px;grid-auto-rows:52px;gap:6px;align-content:center}
-#tools button{padding:0;min-height:0;border-radius:12px;display:grid;place-items:center;font-size:15px;background:#6a2430;color:var(--cream);box-shadow:inset 0 2px 0 #ffffff25,0 3px 0 #0006}#tools canvas{width:42px;height:42px}
-#tools .on{background:var(--gold)}#tools .no{opacity:.35}#tools #hintB{background:#3f6ac0}#tools #menuB{background:#5a3468}
-#ctl{grid-area:ctl;display:flex;justify-content:space-between;align-items:center;padding:0 16px 8px;gap:12px}
-#pad{width:var(--p);height:var(--p);position:relative;touch-action:none;border-radius:50%;background:#a8241f;box-shadow:inset 0 4px 10px #0006;flex:none;grid-area:pad}
-#pad i{position:absolute;background:#33203f;border-radius:10px;box-shadow:0 4px 0 #1a0c22}#pad i:first-child{inset:7% 33%}#pad i:nth-child(2){inset:33% 7%}#pad i:nth-child(3){inset:34%;box-shadow:none}#pad b{position:absolute;inset:39%;border-radius:50%;background:#170a1e}
-#ab{position:relative;width:calc(var(--p)*1.08);height:var(--p);flex:none;touch-action:none;grid-area:ab}
-#ab button{position:absolute;border-radius:50%;padding:0;touch-action:none;width:44%;height:47.5%;min-height:0;font-size:27px}
-#ab [data-k=a]{right:0;top:30%}#ab [data-k=b]{right:45%;bottom:0;background:var(--cream)}#ab [data-k=c]{right:42%;top:0;background:#6ad0c0;display:grid;place-items:center}#ab canvas{width:74%;height:74%}
-#ab .dn{transform:translateY(3px) scale(.96);filter:brightness(1.15)}
-.tall{grid-template:"top" auto "hud" 40px "sub" minmax(0,1fr) "ctl" auto/100%}
-.wide{grid-template:"mini hud tools" 40px "mini top tools" minmax(0,1fr) "pad top ab" auto "pad top ab" 10px/var(--s) minmax(0,1fr) var(--s);gap:0 8px;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
-.wide #sub,.wide #ctl{display:contents}.wide #mini{grid-area:mini;margin:8px 0}.wide #tools{grid-area:tools;align-content:start;justify-content:center;margin-top:8px}.wide #hud{border:3px solid var(--ink);border-top:0;border-radius:0 0 10px 10px}.wide #pad,.wide #ab{align-self:end;justify-self:center;margin-bottom:8px}.wide #top{align-self:center}
-#dlg{position:absolute;left:6px;right:6px;bottom:6px;min-height:33%;background:linear-gradient(#3a1846f4,#25102ff8);border:3px solid var(--gold);border-radius:12px;padding:9px 12px 12px 92px;cursor:pointer;color:#fff;font-size:clamp(16px,2.6vmin,21px);font-weight:700;line-height:1.24}
-#dlg.up{bottom:auto;top:6px}#dlg canvas{position:absolute;left:6px;bottom:4px;width:82px;height:82px}#dlg b{display:block;font:800 1.05em "Grenze Gotisch",serif;color:var(--gold)}#dlg.nop{padding-left:12px}#dlg::after{content:"";position:absolute;right:10px;bottom:7px;border:7px solid transparent;border-top-color:var(--gold);border-bottom:0;animation:bob .7s infinite alternate}@keyframes bob{to{transform:translateY(4px)}}
+#menuB{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:#5a3468;position:relative;flex:none;box-shadow:inset 0 2px 0 #ffffff30,0 3px 0 #0008;display:grid;place-items:center}
+#menuB i{display:block;width:16px;height:18px;border:solid var(--cream);border-width:0 5px}#menuB canvas{position:absolute;width:34px;height:34px;right:-12px;bottom:-10px;animation:bob .5s infinite alternate}
+#stick{grid-area:stick;position:relative;touch-action:none;min-width:0}#pad{position:absolute;left:50%;top:var(--y,50%);width:var(--p);height:var(--p);margin:calc(var(--p)/-2);border-radius:50%;background:radial-gradient(#1a0c26 42%,#341c48 70%,#452860);box-shadow:inset 0 5px 14px #000a,0 0 0 3px var(--ink),0 2px 0 4px #7a4a90;pointer-events:none}
+#pad b{position:absolute;inset:25%;border-radius:50%;background:radial-gradient(circle at 36% 28%,#ff9a86,#e8402c 46%,#a8241f);box-shadow:0 0 0 3px var(--ink),0 7px 12px #0009}#pad b::after{content:"";position:absolute;inset:22%;border-radius:50%;background:#0000001c;box-shadow:inset 0 2px 5px #0005}
+#ab{grid-area:ab;position:relative;touch-action:none;min-width:0}#ab>div{position:absolute;left:50%;top:var(--y,50%);width:calc(var(--p)*1.12);height:var(--p);transform:translate(-50%,-50%)}
+#ab button{position:absolute;border-radius:50%;padding:0;touch-action:none;width:48%;height:54%;min-height:0;font-size:calc(var(--p)*.21);border-width:3px;box-shadow:inset 0 3px 0 #ffffff80,inset 0 -6px 10px #0002,0 6px 0 #0009}
+#ab [data-k=a]{right:0;top:2%}#ab [data-k=b]{left:0;bottom:2%;background:#7fdccb}
+#ab button canvas{position:absolute;inset:9%;width:82%;height:82%}#ab .use{background:var(--cream);outline:4px solid var(--gold);outline-offset:3px;animation:pop .22s}#ab .use span{position:absolute;right:-4%;bottom:-4%;width:38%;height:38%;border-radius:50%;background:#7fdccb;border:3px solid var(--ink);display:grid;place-items:center;font-size:.58em;line-height:1}
+#ab .dn{transform:translateY(4px);filter:brightness(1.12);box-shadow:inset 0 3px 0 #ffffff60,0 2px 0 #0009}@keyframes pop{from{transform:scale(.8)}60%{transform:scale(1.08)}}
+.tall{grid-template:"hearts hearts" 58px "top top" auto "stick ab" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}.tall #hearts{padding-left:12px;gap:1px}.tall #hearts svg{width:clamp(18px,5.3vw,26px)}.tall #bits{grid-area:hearts;justify-self:end;padding-right:12px}
+.wide{grid-template:"hearts top bits" auto "stick top ab" minmax(0,1fr)/minmax(0,1fr) auto minmax(0,1fr)}.wide #top{align-self:center}.wide #hearts{padding:12px 8px 0 12px;align-content:start;min-height:64px}.wide #bits{padding:10px 12px 0 8px;justify-content:flex-end;flex-wrap:wrap-reverse;align-content:start;gap:4px 10px}
+#dlg{position:absolute;left:6px;right:6px;bottom:6px;min-height:33%;background:linear-gradient(#3a1846f4,#25102ff8);border:3px solid var(--gold);border-radius:12px;padding:2.4cqw 3cqw 3.4cqw 24cqw;cursor:pointer;color:#fff;font-size:clamp(16px,4.15cqw,34px);font-weight:700;line-height:1.24}
+#dlg.up{bottom:auto;top:6px}#dlg canvas{position:absolute;left:1.6cqw;bottom:1cqw;width:21cqw;height:21cqw}#dlg b{display:block;font:800 1.05em "Grenze Gotisch",serif;color:var(--gold)}#dlg.nop{padding-left:3cqw}#dlg::after{content:"";position:absolute;right:10px;bottom:7px;border:7px solid transparent;border-top-color:var(--gold);border-bottom:0;animation:bob .7s infinite alternate}@keyframes bob{to{transform:translateY(4px)}}
 [hidden]{display:none!important}
 #pan{position:fixed;inset:0;z-index:5;background:#1a0c22f0;overflow:auto;touch-action:pan-y;padding:max(14px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom));display:grid;justify-items:center;align-content:safe center}
 #pan>div{width:min(620px,100%);display:grid;gap:12px}
@@ -50,18 +45,19 @@ canvas{display:block}
 .vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(104px,1.1fr) minmax(0,1fr);text-align:center}.vs canvas{width:104px;height:104px;margin:auto}.vs .nm{font:800 22px "Grenze Gotisch",serif}.vs>div{display:grid;align-content:center;min-height:42px;padding:4px 2px;border-top:2px solid #5a3468}.vs .h{border:0}.vs .k{font-weight:700;font-size:15px;color:#d9c2dc;line-height:1.15}.vs .v{font:800 23px "Grenze Gotisch",serif;font-variant-numeric:tabular-nums;color:#b89abd}.vs .w{color:var(--gold)}
 .st{display:flex;justify-content:center;gap:5px}.st canvas{width:44px;height:44px}
 .pick{display:flex;gap:7px;flex-wrap:wrap}.pick button{padding:6px 12px;font-size:17px;background:#5a3468;color:var(--cream)}.pick .on{background:var(--gold);color:var(--ink)}.sw{width:46px;border-radius:50%!important;padding:0!important}.sw.on{outline:4px solid #fff}
+#ask{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;background:#4a2860;border:3px solid var(--gold);border-radius:16px;padding:9px 12px}#ask canvas{width:54px;height:54px}#ask p{color:#fff;font-weight:700}
 #bigmap{width:100%;border-radius:14px;border:3px solid var(--ink);cursor:default}
 #toast{position:fixed;z-index:9;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--gold);color:var(--ink);font:800 19px "Grenze Gotisch",serif;border:3px solid var(--ink);border-radius:14px;padding:8px 16px;text-align:center;max-width:92vw}
 </style></head><body>
 <div id="app" class="tall">
+ <div id="hearts"></div>
+ <div id="bits"><div id="timer" hidden></div><div class="n" id="keys"></div><div class="n" id="gems"></div><button id="menuB" aria-label="Pause, map and help"><i></i></button></div>
  <div id="top"><canvas id="cv" width="768" height="576"></canvas><div id="dlg" hidden><canvas width="164" height="164"></canvas><b></b><span></span></div></div>
- <div id="hud"><div id="hearts"></div><div id="timer" hidden></div><div class="n" id="keys"></div><div class="n" id="gems"></div></div>
- <div id="sub"><div id="mini"><canvas id="mc"></canvas><div id="goal"></div></div>
-  <div id="tools"><button data-i="horn" aria-label="Gust Horn"></button><button data-i="frog" aria-label="Lickety the frog"></button><button data-i="plate" aria-label="Sunplate"></button><button id="hintB" aria-label="Ask Flick for a hint"></button><button id="menuB" style="grid-column:span 2">Menu</button></div></div>
- <div id="ctl"><div id="pad" aria-label="Move"><i></i><i></i><i></i><b></b></div><div id="ab"><button data-k="a" aria-label="Sword and talk">A</button><button data-k="b" aria-label="Dash">B</button><button data-k="c" aria-label="Use item"></button></div></div>
+ <div id="stick" aria-label="Move"><div id="pad"><b></b></div></div>
+ <div id="ab"><div><button data-k="a" aria-label="A: sword and talk">A</button><button data-k="b" aria-label="B: dash, or use the item shown">B</button></div></div>
 </div>
 <div id="title"><canvas id="tc"></canvas><div class="in"><h1><small>Quest for the</small>Ember<br><em>Crown</em></h1><nav></nav></div></div>
 <div id="scene" hidden><canvas width="768" height="576"></canvas><p></p></div>
 <div id="pan" hidden></div><div id="toast" hidden></div>
-<script>window.EG_GAME='quest'</script><script src="egames.js?v=472e9198"></script><script src="cast.js?v=c2a97923"></script><script src="art.js?v=d71e65e3"></script><script src="maps.js?v=07780e2b"></script><script src="engine.js?v=96ac2532"></script><script src="foes.js?v=a3984108"></script><script src="paint.js?v=03cbfae1"></script><script src="scenes.js?v=cf8d2ad8"></script><script src="sound.js?v=e5b4aea9"></script><script src="ui.js?v=373a5528"></script>
+<script>window.EG_GAME='quest'</script><script src="egames.js?v=472e9198"></script><script src="cast.js?v=c2a97923"></script><script src="art.js?v=d71e65e3"></script><script src="maps.js?v=4f70376c"></script><script src="engine.js?v=32f1dc17"></script><script src="foes.js?v=a3984108"></script><script src="paint.js?v=0284c79d"></script><script src="scenes.js?v=cf8d2ad8"></script><script src="sound.js?v=e5b4aea9"></script><script src="ui.js?v=ef354f30"></script>
 </body></html>

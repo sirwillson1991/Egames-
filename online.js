@@ -16,10 +16,11 @@ const check=code=>rpc('eg_get',{p_path:'players/e'},code).then(()=>'ok',e=>e.cod
 const loose=()=>{try{const p=JSON.parse(ls.get('eg-players')||'{}');return(+p.e?.stars||0)+(+p.nate?.stars||0)}catch{return 0}};
 const join=code=>{if(ls.get(KEY)==code)return;const old={};for(const k of Object.keys(localStorage))if(k.startsWith('eg-')&&k!='eg-me'&&k!=KEY&&k!='eg-before'){old[k]=localStorage[k];localStorage.removeItem(k)}
   if(!ls.set(KEY,code))return;if(loose.n)ls.set('eg-before',JSON.stringify(old))};
-function db(code){const ver={},watch=[];
+function db(code){const ver={},watch=[],held={};
   const snap=d=>({exists:!!d,data:()=>d&&d.data,id:d?d.path.split('/')[1]:'',metadata:{fromCache:false}});
   const doc=path=>({
-    async get(){const d=(await rpc('eg_get',{p_path:path},code))[0];ver[path]=d?d.ver:0;return snap(d)},
+    // what this phone already holds is not sent again, so looking often costs next to nothing
+    async get(){const h=held[path];let d=(await rpc('eg_get',{p_path:path,p_have:h?h.ver:0},code))[0];if(d&&!d.data)d=h;if(path.startsWith('shares/'))held[path]=d;ver[path]=d?d.ver:0;return snap(d)},
     // player totals only replace the version they were worked out from, so two phones can never wipe out each other's stars
     async set(data){if(window.EG_TEST)throw err('unavailable');const safe=path.startsWith('players/'),v=await rpc('eg_set',{p_path:path,p_data:data,p_ver:safe?ver[path]??0:null},code);if(v<0)throw err('unavailable');ver[path]=v}});
   const collection=name=>({onSnapshot(ok){let sig='',busy=0;const look=async()=>{if(busy||document.hidden)return;busy=1;try{const A=(await rpc('eg_list',{p_folder:name},code)).filter(d=>d.ver>=(ver[d.path]||0)),s=A.map(d=>d.path+d.ver).sort().join();if(A.length&&s!=sig){sig=s;ok({docs:A.map(snap)})}}catch{}busy=0};
@@ -31,7 +32,7 @@ function db(code){const ver={},watch=[];
 // ---------- the first screen: a button to enter the code
 const pick=document.querySelector('#pick');
 const mk=(t,x,p)=>{const e=document.createElement(t);if(x)e.textContent=x;p&&p.append(e);return e};
-function panel(msg){let P=document.querySelector('#code');P&&P.remove();P=mk('form','',document.body);P.id='code';mk('h2','Family code',P);const m=mk('p',msg||'Type the code once and your stars and saves follow you to this phone.',P),i=mk('input','',P),row=mk('div','',P),no=mk('button','Not now',row),go=mk('button','Connect',row);
+function panel(msg){let P=document.querySelector('#famcode');P&&P.remove();P=mk('form','',document.body);P.id='famcode';mk('h2','Family code',P);const m=mk('p',msg||'Type the code once and your stars and saves follow you to this phone.',P),i=mk('input','',P),row=mk('div','',P),no=mk('button','Not now',row),go=mk('button','Connect',row);
   m.setAttribute('aria-live','polite');i.setAttribute('aria-label','Family code');i.autocapitalize='none';i.autocomplete='off';i.spellcheck=false;i.placeholder='word-word-word-word-word';no.type='button';go.className='go';no.onclick=()=>P.remove();let sure=0;
   P.onsubmit=async e=>{e.preventDefault();const c=tidy(i.value);if(!c)return;go.disabled=true;m.textContent='Checking...';const r=await check(c);go.disabled=false;
     if(r=='wrong'){m.textContent="That code didn't work. Check the spelling and try again.";return}if(r=='offline'){m.textContent="Can't reach the scoreboard right now. Check the internet and try again.";return}

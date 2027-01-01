@@ -61,6 +61,19 @@ async function walkBack(dir){G.dir=dir;for(let i=0;i<2;i++){const[x,y]=ahead();i
 const step=(x,y)=>{if(R.pal){R.pal.fx=R.pal.x;R.pal.fy=R.pal.y;R.pal.x=G.x;R.pal.y=G.y;if(R.pal.x!=R.pal.fx)R.pal.dir=R.pal.x>R.pal.fx?'right':'left'}R.fx=G.x;R.fy=G.y;R.tx=x;R.ty=y;R.k=0};
 const isHot=(x,y)=>'ac'.includes(tile(x,y))&&hotPhase(tile(x,y),now)==1;
 const sendBack=(why,c)=>script(async()=>{R.shake=.4;R.hurt=now;const[x,y]=heroXY();burst(x,y,c,22);tone(300,.3,.07,'square',90);await wait(260);G.x=R.fx=R.safe[0];G.y=R.fy=R.safe[1];R.k=1;setPal();if(!F('tip'+why[0])){set('tip'+why[0]);await note(why[1])}});
+// ---------- tap the map to walk there (and talk, open, read or go in when you arrive)
+function route(goal,noGrass){const K=(x,y)=>x+y*99,P=new Map([[K(G.x,G.y),null]]),q=[[G.x,G.y]];let best=null,bd=1e9;
+  for(let i=0;i<q.length;i++){const[x,y]=q[i],d=goal(x,y);if(d<bd){bd=d;best=[x,y];if(!d)break}for(const k in V4){const a=x+V4[k][0],b=y+V4[k][1];if(P.has(K(a,b))||!free(a,b)||'acm'.includes(tile(a,b))||noGrass&&tile(a,b)=='g')continue;P.set(K(a,b),[x,y]);q.push([a,b])}}
+  const L=[];for(let c=best;c&&(c[0]!=G.x||c[1]!=G.y);c=P.get(K(...c)))L.unshift(c);return{L,d:bd}}
+function tapWalk(px,py,drag){const c=camera(MAPS[R.map]),x=Math.floor((px+c[0])/16),y=Math.floor((py+c[1])/16),busy=R.k<1;if(busy&&!drag&&R.auto==null){R.tapNext=[x,y];return}aim(x,y,drag)}
+function aim(x,y,drag){if(R.k<1){R.tapNext=[x,y];R.tapDrag=drag;return}
+  const hit=e=>e&&e.k!='prop'&&!(e.k=='chest'&&e.open)&&!(e.k=='bld'&&e.p=='castle');let e=drag?null:entAt(x,y);if(!drag&&!hit(e)){const u=entAt(x,y+1);if(hit(u)&&u.k!='bld')e=u}if(!hit(e))e=null;
+  // puzzle tiles, loose hedges and the ball: one tap is one step, push or kick
+  const beside=Math.abs(x-G.x)+Math.abs(y-G.y)==1;if(beside&&!drag&&!e&&'acm'.includes(tile(x,y))&&free(x,y)){R.auto={L:[[x,y]],x,y,t:now};return}
+  const near=e?e.k=='bld'?(a,b)=>Math.abs(a-e.dx)+Math.abs(b-e.y-e.h):(a,b)=>{const qx=clamp(a,e.x,e.x+(e.w||1)-1),qy=clamp(b,e.y,e.y+(e.h||1)-1);return Math.abs(a-qx)+Math.abs(b-qy)-1}:(a,b)=>Math.abs(a-x)+Math.abs(b-y);
+  let r=route(near,1);const r2=route(near);if(r.d>r2.d||r.L.length>r2.L.length+8)r=r2;const ok=e?r.d==0:1;R.auto={L:r.L,e:ok?e:null,push:!r.L.length,x:e?(e.k=='bld'?e.dx:e.x):r.L.at(-1)?.[0]??G.x,y:e?(e.k=='bld'?e.y+e.h-1:e.y):r.L.at(-1)?.[1]??G.y,t:now};if(!drag){tone(ok&&r.d<4?820:300,.04,.03);G.st.taps=(G.st.taps||0)+1}}
+function autoDir(){const A=R.auto;if(!A)return null;if(A.L.length){const[x,y]=A.L.shift();const d=Object.keys(V4).find(k=>G.x+V4[k][0]==x&&G.y+V4[k][1]==y);if(d&&free(x,y))return d;R.auto=null;return null}
+  R.auto=null;const e=A.e;if(!e||e.hide||!R.E.includes(e))return null;if(e.k=='bld'){G.dir='up';act();return null}for(const k in V4)if(inR(e,G.x+V4[k][0],G.y+V4[k][1])){G.dir=k;if(e.k=='hedge'){if(A.push)return k}else if(e.k!='ball'||A.push)act();break}return null}
 function tickWalk(dt){
   if(R.k<1){R.k=Math.min(1,R.k+dt*R.spd);if(R.k==1){G.x=R.tx;G.y=R.ty;R.fx=G.x;R.fy=G.y;G.steps=(G.steps||0)+1;R.late=1}}if(R.late&&!R.busy&&R.k==1&&R.mode=='walk'){R.late=0;arrive()}
   const M=MAPS[R.map];
@@ -69,7 +82,8 @@ function tickWalk(dt){
     if(e.mx!=null){e.mk=Math.min(1,e.mk+dt*6);e.rx=lerp(e.mx,e.x,e.mk);e.ry=lerp(e.my,e.y,e.mk);if(e.mk==1){e.mx=null;delete e.rx;delete e.ry}}}
   if(R.map=='steps'&&!R.st.lit){const q=now%3.4;if(q<dt*1.5&&!R.busy&&G.y<24&&G.y>12){hiss(.5,.05);tone(90,.5,.05,'sawtooth',40)}R.st.flash=q<1.25?1-q/1.25:0}else R.st.flash=0;
   if(R.map=='forge'&&!R.busy&&R.k==1&&isHot(G.x,G.y))sendBack(['hot','Hot hot hot! You hopped all the way back. Step on a stone right after it cools down.'],['#ff7a2f','#ffe45c']);
-  if(!R.busy&&R.mode=='walk'&&R.k==1){const d=pad||held;if(d){if(G.dir!=d){G.dir=d}const[x,y]=ahead();
+  if(R.busy||pad||held)R.auto=R.tapNext=null;if(R.k==1&&R.tapNext){const[q,w]=R.tapNext;R.tapNext=null;aim(q,w,R.tapDrag);R.tapDrag=0}
+  if(!R.busy&&R.mode=='walk'&&R.k==1){const d=pad||held||autoDir();if(d){if(G.dir!=d){G.dir=d}const[x,y]=ahead();
     if(free(x,y))step(x,y);else{const e=entAt(x,y);if(e?.k=='hedge'){const[dx,dy]=V4[d];if(free(x+dx,y+dy)&&e.mx==null){e.mx=x;e.my=y;e.mk=0;e.x+=dx;e.y+=dy;tone(140,.14,.05,'sawtooth',90);hiss(.12,.03);step(x,y)}}
       else if(e?.k=='bld'&&d=='up'&&x==e.dx&&!R.bumped){R.bumped=1;act()}}}else R.bumped=0}}
 const X=()=>R.k<1?lerp(R.fx,R.tx,R.k):G.x,Y=()=>R.k<1?lerp(R.fy,R.ty,R.k):G.y;

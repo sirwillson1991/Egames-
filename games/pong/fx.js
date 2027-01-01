@@ -33,3 +33,7 @@ function sidelines(g){const t=G.clock,run=G.mode=='run',glad=G.me.mood=='happy',
   for(const[id,x,y,pose]of L){const j=glad?Math.abs(Math.sin(t*9+x))*8:sad?0:Math.sin(t*2.4+x)*1;g.fillStyle='#0005';g.beginPath();g.ellipse(x,y+29,16,4,0,0,7);g.fill();spr(g,face(id,66*S,'down',0,0,pose),x,y-j,66);
     if(id=='juniper'&&!run){g.fillStyle=INK;g.beginPath();g.roundRect(x-21,y+7-j,42,19,4);g.fill();g.fillStyle='#fff';g.beginPath();g.roundRect(x-19,y+9-j,38,15,3);g.fill();txt(g,G.me.score+'-'+G.op.score,x,y+17-j,13,INK,0)}
     if(id=='blaze'){g.fillStyle=INK;g.beginPath();g.arc(x-15,y+14-j,6,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x-15,y+14-j,4.2,0,7);g.fill()}}}
+// first matches only: show how to move, then how to fire the super
+const HAND=()=>sprite('hand',k=>k.p('M40 92q-22 -22 -26 -36q4 -8 14 0l8 10v-50q7 -12 14 0v28q7 -8 13 1q7 -6 12 3q8 -4 11 5v20q-2 16 -10 19z','#fff',7),90);
+function tip(g){const s=tipOn()=='super',t=G.clock,x=s?180:180+Math.sin(t*2.6)*88,y=s?548+Math.abs(Math.sin(t*5))*12:552;g.save();if(!s){g.strokeStyle='#ffffffb0';g.lineWidth=5;g.lineCap=g.lineJoin='round';g.beginPath();for(const d of[-1,1]){g.moveTo(180+d*112,540);g.lineTo(180+d*126,552);g.lineTo(180+d*112,564)}g.stroke()}else{g.strokeStyle='#ffe45c';g.lineWidth=4;g.globalAlpha=1-(t*1.6%1);g.beginPath();g.arc(174,530,12+(t*1.6%1)*34,0,7);g.stroke();g.globalAlpha=1}
+  if(touch)spr(g,HAND(),x,y,52);txt(g,s?(touch?'TAP ONCE FOR YOUR SUPER!':'PRESS SPACE FOR YOUR SUPER!'):touch?'DRAG ANYWHERE TO MOVE':'MOVE YOUR MOUSE',180,498,23,s?'#ffe45c':'#fff');g.restore()}

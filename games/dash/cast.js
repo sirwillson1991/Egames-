@@ -1,5 +1,6 @@
 // CastKit.sprite(id, px, dir, frame, pose) -> cached canvas.   CastKit.draw(g, id, dir, frame, pose) draws in a 100x100 box.
 //   dir: down | up | left | right    frame: 0 stand, 1 and 2 walk    pose: '' | cheer | wave | blink | laugh | flop (lying down, dizzy, still smiling)
+//         jump (arms up, feet tucked) | block (arms folded, determined) | beaten (hands on head, oh no)
 // Same box, feet line and scale as ppl() in the Wildling Trails people.js, so they stand beside E and Nate Daddy.
 const CastKit=(()=>{
 const CAST={
@@ -28,7 +29,8 @@ function person(k,o,dir,f,pose){const g=k.g,side=dir=='left'||dir=='right',up=di
   g.save();if(dir=='right'){g.translate(100,0);g.scale(-1,1)}
   g.translate(50,94);g.scale(o.size,o.size);g.translate(-50,-96);
   const flop=pose=='flop',laugh=pose=='laugh';if(flop){g.translate(52,57);g.rotate(-1.48);g.translate(-50,-55)}
-  const a=f==1?-5:0,b=f==2?-5:0,cheer=pose=='cheer'||pose=='flop',wave=pose=='wave';
+  const jump=pose=='jump',block=pose=='block',beat=pose=='beaten';
+  const a=jump?-4:f==1?-5:0,b=jump?-6:f==2?-5:0,cheer=pose=='cheer'||pose=='flop'||jump,wave=pose=='wave';
   // hair that hangs behind the body
   if(!up){
     if(o.style=='long')k.p(side?'M50 24q26 0 27 24q-1 14 3 27q-4 7 -12 5q-12 2 -14 -8z':'M26 34q-4 18 -2 32q3 8 12 7h28q9 1 12 -7q2 -14 -2 -32z',H,4);
@@ -47,7 +49,7 @@ function person(k,o,dir,f,pose){const g=k.g,side=dir=='left'||dir=='right',up=di
     if(o.tee)k.l(`M${X(18)} 68L${X(26.500)} 62.500`,9,o.top)};
   if(!side){if(cheer){lift(-1);lift(1)}else if(wave)lift(1)}
   k.p('M31 62h38l4 20q-23 6 -46 0z',o.top,4);
-  if(!side){if(!cheer&&!laugh)arm(26,72+b*.5);if(!cheer&&!wave&&!laugh)arm(74,72+a*.5)}
+  if(!side){const hold=laugh||block||beat;if(!cheer&&!hold)arm(26,72+b*.5);if(!cheer&&!wave&&!hold)arm(74,72+a*.5)}
   if(o.rib)k.s(side?'M30 80.500q20 4.500 41 0':'M29.500 80.500q20.500 5 41 0',1.5,shade(o.top,-.28));
   if(o.hoodie&&up)k.p('M34 60h32q2 14 -16 16q-18 -2 -16 -16z',shade(o.top,-.06),3);
   if(!up&&!side){
@@ -55,7 +57,7 @@ function person(k,o,dir,f,pose){const g=k.g,side=dir=='left'||dir=='right',up=di
     if(o.locket){k.s('M42 64q8 14 16 0',1.5,'#ffe08a');k.e(50,72.500,2.600,3,'#ffcf3f',.5)}
     if(o.star)k.f('M50 66.500l2.300 4.600l5 .7l-3.600 3.600l.9 5l-4.600 -2.400l-4.600 2.400l.9 -5l-3.600 -3.600l5 -.7z','#fff4b8')}
   // laughing: both hands on the tummy
-  if(laugh&&!side&&!up)for(const q of[-1,1]){const X=x=>50+q*x;k.l(`M${X(19)} 67Q${X(29)} 75 ${X(11)} 77`,7,o.tee?o.skin:o.top);k.e(X(8),77,4.400,4,o.skin,1);if(o.tee)k.l(`M${X(18)} 67L${X(23)} 71`,8,o.top)}
+  if((laugh||block)&&!side&&!up)for(const q of[-1,1]){const X=x=>50+q*x;k.l(`M${X(19)} 67Q${X(29)} 75 ${X(11)} 77`,7,o.tee?o.skin:o.top);k.e(X(8),77,4.400,4,o.skin,1);if(o.tee)k.l(`M${X(18)} 67L${X(23)} 71`,8,o.top)}
   if(side)arm(52+(f==1?6:f==2?-6:0),72);
   if(side&&cheer){k.l('M50 68Q66 60 72 44',7,o.tee?o.skin:o.top);k.e(73,38,5,5,o.skin,1)}
   if(o.ruffle)for(const x of side?[52]:cheer?[]:[26,74])k.c([[x-4,64.500],[x,63.500],[x+4,64.500]],shade(o.top,.18),2.600,0);
@@ -72,9 +74,10 @@ function person(k,o,dir,f,pose){const g=k.g,side=dir=='left'||dir=='right',up=di
   const m=side?33:50;
   k.e(side?43:50,44,side?20:22,19,o.skin,3);
   if(o.style!='long'&&o.style!='curly'&&o.style!='ringlets')for(const x of side?[62]:[26,74])k.e(x,46,4.400,5.200,o.skin,1);
+  const M=beat?`M${m-3.500} 58a3.500 4 0 1 0 7 0a3.500 4 0 1 0 -7 0z`:'';
   // soft cheeks
   for(const x of side?[38]:[34,66])k.o(x,53,4.200,2.700,'#ff8f8a55');
-  if(o.beard){k.p(side?'M58 43q4 17 -4 26q-12 11 -25 3q-8 -6 -6 -18q10 -7 18 -2q11 2 17 -9z':'M28 47q-3 17 6 25q16 12 32 0q9 -8 6 -25q-4 8 -12 6q-10 -4 -20 0q-8 2 -12 -6z',o.beard,5);k.p(`M${m-8} 57q8 3 16 0q-1 7.500 -8 7.500q-7 0 -8 -7.500z`,'#fff',0);for(const x of side?[30,38,47]:[36,45,55,64])k.s(`M${x} ${x%2?69:67}q1 2.500 0 4.500`,1.600,shade(o.beard,-.25))}
+  if(o.beard){k.p(side?'M58 43q4 17 -4 26q-12 11 -25 3q-8 -6 -6 -18q10 -7 18 -2q11 2 17 -9z':'M28 47q-3 17 6 25q16 12 32 0q9 -8 6 -25q-4 8 -12 6q-10 -4 -20 0q-8 2 -12 -6z',o.beard,5);if(beat)k.p(M,'#a8324a',0);else k.p(`M${m-8} 57q8 3 16 0q-1 7.500 -8 7.500q-7 0 -8 -7.500z`,'#fff',0);for(const x of side?[30,38,47]:[36,45,55,64])k.s(`M${x} ${x%2?69:67}q1 2.500 0 4.500`,1.600,shade(o.beard,-.25))}
   const joy=pose=='cheer'||laugh||flop||(o.joy&&wave);
   for(const x of side?[33]:[41,59]){
     if(flop)k.s(`M${x} 45q2 -2 2.500 .8q-.5 3.500 -3.500 2.800q-3.500 -1.500 -2.500 -4.500q1.500 -3.500 5.500 -2.800q4 1.500 3.500 5.500`,1.900);
@@ -82,7 +85,8 @@ function person(k,o,dir,f,pose){const g=k.g,side=dir=='left'||dir=='right',up=di
     else if(pose=='blink')k.s(`M${x-4.500} 45q4.500 4 9 0`,2.300);
     else{k.o(x,45,3.800,5.300,INK);k.o(x,46.700,2.600,2.900,'#4a3070');k.o(x-1,43,1.700,2,'#fff');k.o(x+1.300,47,.8,.95,'#ffffffcc');
       if(o.lips)k.s(side?`M${x-3} 40.500l-3 -1.800`:x<50?`M${x-3} 40.500l-3 -1.800`:`M${x+3} 40.500l3 -1.800`,1.900)}}
-  if((joy||o.joy)&&!o.beard){k.p(`M${m-8} 53q8 3 16 0q-1 9 -8 9q-7 0 -8 -9z`,'#a8324a',0);k.f(`M${m-6} 54.300q6 1.800 12 0l-.8 2.700q-5.200 1.300 -10.400 0z`,'#fff')}
+  if(beat&&!o.beard)k.p(M,'#a8324a',0);
+  else if((joy||o.joy)&&!o.beard){k.p(`M${m-8} 53q8 3 16 0q-1 9 -8 9q-7 0 -8 -9z`,'#a8324a',0);k.f(`M${m-6} 54.300q6 1.800 12 0l-.8 2.700q-5.200 1.300 -10.400 0z`,'#fff')}
   else if(o.beard);
   else if(o.lips){k.p(`M${m-7} 54q7 2.500 14 0q-1.500 6 -7 6q-5.500 0 -7 -6z`,'#fff',0);}
   else k.s(`M${m-6} 54q6 6 12 0`,2.200);
@@ -100,6 +104,8 @@ function person(k,o,dir,f,pose){const g=k.g,side=dir=='left'||dir=='right',up=di
     else{k.p('M25 42q-3 -26 25 -27q28 1 25 27l-4 -7l-5 -3l-5 4l-5 -5l-6 5l-6 -5l-6 5l-5 -4l-4 3z',H,3);k.s('M35 24q8 -6 18 -4M62 22q5 2 7 7',1.900,hi)}}
   if(o.style=='swept'){if(side){k.p('M26 33q-3 -10 4 -17q-1 -3 1 -6q9 2 20 2q24 1 25 26q-2 9 -9 9q-1 -11 -8 -17q-14 3 -33 3z',H,3);k.s('M33 17q9 4 20 2M40 25q10 0 17 -3',1.900,hi)}
     else{k.p('M26 42q-3 -18 5 -26q3 -6 9 -5q5 -6 14 -3q9 -1 13 6q9 9 7 28q-4 -5 -5 -12q-9 -3 -19 -3q-11 0 -19 3q-1 7 -5 12z',H,3);k.s('M37 23q1 -6 6 -8M48 22q1 -7 7 -9M60 23q2 -5 0 -9',1.900,hi)}}
+  if(jump||block||beat)for(const x of side?[33]:[41,59]){const q=side||x<50?1:-1;k.s(beat?`M${x-4.500*q} 38.500l${8*q} -3.500`:`M${x-4.500*q} 35.500l${8.500*q} 3`,2.400)}
+  if(beat&&!side)for(const q of[-1,1]){const X=x=>50+q*x;k.l(`M${X(20)} 68Q${X(38)} 58 ${X(28)} 36`,7,o.tee?o.skin:o.top);k.e(X(25.500),31,5,4.600,o.skin,1);if(o.tee)k.l(`M${X(19)} 68L${X(26.500)} 62.500`,9,o.top)}
   if(laugh){const T='#7fd4ff';if(side)k.o(22,47,2,3,T);else{k.o(26,49,2.200,3.200,T);k.o(74,49,2.200,3.200,T)}}
   if(o.ring&&!side)for(const x of[30,70]){k.o(x,58.500,1.900,1.900,'#ffcf3f')}
   g.restore()}

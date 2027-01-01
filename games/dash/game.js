@@ -33,9 +33,9 @@ function spawn(){const R=REALMS[G.realm],n=G.inRealm,L=G.made,S=TUNE.spacing,x=G
   if(n>=TUNE.towersPerRealm){ // end of the realm: a boss every second realm, then the gate
     if(G.realm%2==1&&G.bossDone!=G.lap*6+G.realm){if(!G.obs.some(o=>o.k=='tower'&&o.x>G.sx-40)){G.bossDone=G.lap*6+G.realm;const hp=Math.min(4,Math.min(3,1+(G.realm>>1)+G.lap)+TUNE.bossHp);G.boss={t:0,x:VW+190,y:280,hp,max:hp,st:'in',w:0,vol:0,shots:[],hurt:0,mouth:0,wing:0};note('Vexwing!','Grab gems, then dash right through him',3,'#ff6a8a');say('roar');G.nextX=G.sx+VW+60;if(G.hp<TUNE.hearts)G.obs.push({k:'heart',x:G.sx+VW+30,y:300})}return}
     G.obs.push({k:'portal',x:x+40,y:285});gems(x-S*.62,G.last,x-10,285,4);G.nextX=1e9;return}
-  const gap=Math.max(TUNE.gap[1],TUNE.gap[0]-L*TUNE.gapRamp),lo=gap/2+74,hi=GY-gap/2-64;let c=clamp(G.last+(Math.random()*2-1)*(120+Math.min(70,L*3)),lo,hi);if(L==0)c=285;if(Math.abs(c-G.last)<26&&L>1)c=clamp(c+(c>(lo+hi)/2?-60:60),lo,hi);
+  const gap=Math.max(TUNE.gap[1],TUNE.gap[0]-L*TUNE.gapRamp),lo=gap/2+74,hi=GY-gap/2-92;let c=clamp(G.last+(Math.random()*2-1)*(120+Math.min(70,L*3)),lo,hi);if(L==0)c=285;if(Math.abs(c-G.last)<26&&L>1)c=clamp(c+(c>(lo+hi)/2?-60:60),lo,hi);
   const mv=(has(3)||has(5)||TUNE.move)&&n>1&&(TUNE.move==2||n%2==0)?30+Math.min(16,L*.3):0;
-  const T={k:'tower',x,c,gap,v:n%3,mv,ph:Math.random()*6,pass:0,near:99,top:c-gap/2,bot:c+gap/2};G.obs.push(T);
+  const T={k:'tower',short:GY-c-gap/2-mv<128,x,c,gap,v:n%3,mv,ph:Math.random()*6,pass:0,near:99,top:c-gap/2,bot:c+gap/2};G.obs.push(T);
   if(G.rival&&G.rival.t>2&&L==G.rival.t)G.obs.push({k:'mark',x:x-S/2,y:clamp((G.last+c)/2-20,120,420)});
   if(L>0){const px=x-S;if(n%2||L<3)gems(px+46,G.last,x-46,c,4,Math.random()<.5?24:-10);else gems(px+70,G.last,x-70,c,3)}
   if(n%3==2)G.obs.push({k:'ring',x,y:c,T,r:36});else G.obs.push({k:'gem',x,y:c,T,ph:0});
@@ -57,6 +57,7 @@ function smash(o,pts){const R=REALMS[G.realm];o.gone=1;G.smashed++;score(pts*Mat
   burst(o.x+20,G.y,7,breed(G.dragon).fire[2],330,11,.4)}
 // does a circle touch the tower?
 function hitsTower(o,x,y,r){for(let i=0;i<8;i++){const a=i*TAU/8,px=Math.abs(x+Math.cos(a)*r-o.x),py=y+Math.sin(a)*r,s=REALMS[G.realm].shape;if(px<towerHW(s,py-o.bot)||px<towerHW(s,o.top-py))return true}return false}
+const HOT=()=>['#ff8a2e','#ff8a2e','#ff7a1f','#1f6fd8','#2f9ad8','#c04ad0'][G.realm]; // what leaps up from below in each world
 const near=(o,x,y,r)=>(o.x-x)**2+(o.y-y)**2<r*r;
 
 function update(dt){G.t+=dt;const P=TUNE.pts;
@@ -88,7 +89,7 @@ function update(dt){G.t+=dt;const P=TUNE.pts;
     case'heart':if(near(o,x+10,y-6,42)){o.gone=1;G.hp=Math.min(TUNE.hearts,G.hp+1);burst(o.x,o.y,14,['#ff6a8a','#fff'],150);pop('+1 heart',o.x,o.y-30,'#ff9ab0',24);say('heart')}break;
     case'ring':if(!o.done&&o.x<x+14){o.done=1;if(Math.abs(o.y-(y-6))<o.r){o.hit=.001;G.streak++;const m=Math.min(5,G.streak);score(P.ring*m);pop(m>1?`Ring x${m}  +${P.ring*m}`:'+'+P.ring,o.x,o.y-52,'#ffe56a',22+m*2);burst(o.x,o.y,16,['#ffe56a','#fff','#ffb02e'],190);say('ring',m)}else G.streak=0}if(o.hit)o.hit+=D;break;
     case'bat':o.y=o.y0+Math.sin(G.t*3+o.ph)*o.a;o.x-=34*D;if(near(o,x+6,y-6,25)){if(G.dash>0){o.gone=1;score(P.bat);pop('+'+P.bat,o.x,o.y-20);burst(o.x,o.y,12,['#b07aff','#fff'],200);say('smash')}else{if(G.inv<=0)o.gone=1;hurt('bat')}}break;
-    case'lava':{o.t+=D;if(o.t>o.per)o.t-=o.per;const u=(o.t-.8)/(o.per-.8);o.up=u;o.y=u<0?GY+30:GY+20-Math.sin(u*Math.PI)*(o.h+20);if(o.t<.8&&o.t>.1&&Math.random()<.25)fx({k:'glow',x:o.x+(Math.random()-.5)*22,y:GY,vy:-70,c:'#ffb02e',r:5,l:.4});if(u>0){if(Math.random()<.5)fx({k:'glow',x:o.x,y:o.y,c:'#ff6a1f',r:11,l:.4});if(near(o,x+4,y-4,26)&&G.dash<=0)hurt('lava')}break}
+    case'lava':{o.t+=D;if(o.t>o.per)o.t-=o.per;const u=(o.t-.8)/(o.per-.8);o.up=u;o.y=u<0?GY+30:GY+20-Math.sin(u*Math.PI)*(o.h+20);if(o.t<.8&&o.t>.1&&Math.random()<.25)fx({k:'glow',x:o.x+(Math.random()-.5)*22,y:GY,vy:-70,c:HOT(),r:5,l:.4});if(u>0){if(Math.random()<.5)fx({k:'glow',x:o.x,y:o.y+14,c:HOT(),r:9,l:.4});if(near(o,x+4,y-4,26)&&G.dash<=0)hurt('lava')}break}
     case'cloud':{o.t+=D;const c=o.t%2.4;o.zap=c>1.9;o.warn=c>1.05&&c<1.9;if(c>1.9&&!o.z){o.z=1;if(o.x>G.sx&&o.x<G.sx+VW){say('zap');G.flash=Math.max(G.flash,.07)}}if(c<1)o.z=0;if(o.zap&&G.dash<=0&&Math.abs(o.x-x-6)<24&&y-16<o.y+24+o.len)hurt('zap');break}
     case'meteor':if(!o.on&&o.x<G.sx+VW+30)o.on=1;if(o.on){o.x+=o.vx*D;o.y+=o.vy*D;if(Math.random()<.7)fx({k:'glow',x:o.x+6,y:o.y-10,c:Math.random()<.5?'#ffb0f0':'#8adfff',r:9,l:.5});if(near(o,x+6,y-6,26)){if(G.dash<=0){if(G.inv<=0)o.gone=1;hurt('meteor')}else{o.gone=1;score(P.bat)}burst(o.x,o.y,12,['#fff','#ffb0f0'],200)}}break;
     case'mark':if(!G.passedRival&&o.x<x){G.passedRival=1;G.streak++;note('You passed '+G.rival.name+'!','Farther than their best flight',2.4,'#9affb0');say('win');for(let i=0;i<50;i++)fx({k:'brick',x:x+(Math.random()-.3)*200,y:y-40-Math.random()*120,vx:sp+(Math.random()-.5)*300,vy:-200-Math.random()*200,g:500,va:8,r:5,l:1.5,c:['#ff5a5a','#ffd23a','#4fb0ff','#6fdc6a'][i%4]})}break;
@@ -112,7 +113,7 @@ function bossStep(D,x,y,hx,hy,sp){const B=G.boss,P=TUNE.pts,bx=Math.min(VW-26,dx
   if(B.st=='flee'&&B.t>2){G.boss=null;G.nextX=G.sx+VW+120;G.last=285;return}
   if(B.st=='hit'&&B.w>.9){B.st='rest';B.w=-.4}
   // dashing at the boss: charge across the screen and hit him
-  if(G.dash>0&&B.st!='hit'&&B.st!='in'&&B.st!='flee'){G.ram=1;G.off+=620*D;G.y+=(B.y-20-G.y)*D*7;if(dxs()>B.x-95){B.hp--;G.dash=0;G.inv=1.6;G.ram=0;B.hurt=.9;B.st='hit';B.w=0;B.x+=70;B.shots=[];G.shake=.7;G.flash=.3;G.red=0;say('smash');say('roar');burst(G.sx+B.x-80,B.y-20,46,['#fff','#ffe56a','#ff6a4a','#ff9ad0'],460,15,.9);
+  if(G.dash>0&&B.st!='hit'&&B.st!='in'&&B.st!='flee'){G.ram=1;G.off+=620*D;G.y+=(B.y-20-G.y)*D*7;if(dxs()>B.x-95){B.hp--;G.dash=0;G.inv=1.6;G.ram=0;B.hurt=.9;B.st='hit';B.w=0;B.x+=70;B.shots=[];G.shake=.7;G.flash=.3;G.red=0;say('smash');say('roar');burst(G.sx+B.x-80,B.y-20,26,['#ffc42e','#ff6a4a','#ff5a9a'],460,11,.8);
       if(B.hp<=0){B.st='die';B.t=0;score(P.boss);G.bosses++;note('Vexwing defeated!','+'+P.boss,2.4);say('win')}else{score(P.hit);pop('Hit! +'+P.hit,G.sx+B.x-90,B.y-90,'#ffe56a',28)}}}
   else if(G.ram&&G.dash<=0)G.ram=0;
   for(const s of B.shots){s.x+=s.vx*D;s.y+=s.vy*D;if(Math.random()<.35)fx({k:'puff',x:s.x+4,y:s.y,vx:sp,c:Math.random()<.5?'#e0246a':'#ff9a4a',r:7,l:.35});if(near(s,x+4,y-4,23)){if(G.dash>0||G.inv>0){if(G.dash>0)s.gone=1}else{s.gone=1;hurt('fire')}}}

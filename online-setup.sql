@@ -21,11 +21,12 @@ begin
   end if;
 end $$;
 
-create or replace function public.eg_get(p_code text, p_path text) returns table(path text, data jsonb, ver int)
+create or replace function public.eg_get(p_code text, p_path text, p_have int default 0) returns table(path text, data jsonb, ver int)
 language plpgsql security definer set search_path = '' as $$
 begin
   perform public.eg_check(p_code);
-  return query select d.path, d.data, d.ver from public.eg_docs d where d.path = p_path;
+  -- data is left out when the phone already holds this version
+  return query select d.path, case when d.ver = p_have then null else d.data end, d.ver from public.eg_docs d where d.path = p_path;
 end $$;
 
 create or replace function public.eg_list(p_code text, p_folder text) returns table(path text, data jsonb, ver int)
@@ -58,6 +59,6 @@ begin
   return o.ver + 1;
 end $$;
 
-revoke all on function public.eg_check(text), public.eg_get(text, text), public.eg_list(text, text), public.eg_set(text, text, jsonb, int) from public, anon, authenticated;
-grant execute on function public.eg_get(text, text), public.eg_list(text, text), public.eg_set(text, text, jsonb, int) to anon, authenticated;
+revoke all on function public.eg_check(text), public.eg_get(text, text, int), public.eg_list(text, text), public.eg_set(text, text, jsonb, int) from public, anon, authenticated;
+grant execute on function public.eg_get(text, text, int), public.eg_list(text, text), public.eg_set(text, text, jsonb, int) to anon, authenticated;
 notify pgrst, 'reload schema';

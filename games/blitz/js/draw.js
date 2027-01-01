@@ -6,16 +6,16 @@ const ease=p=>p<0?0:p>1?1:1-(1-p)**3,back=p=>p<=0?0:p>=1?1:1+2.7*(p-1)**3+1.7*(p
 window.drawBake=(x,y,c,k,r)=>{if(!pile.c){pile.c=document.createElement('canvas');pile.c.width=W*SC;pile.c.height=60*SC;pile.sc=SC}const q=pile.c.getContext('2d'),im=bitSpr(c,k);q.save();q.scale(pile.sc,pile.sc);q.translate(x,y-F+34);q.rotate(Math.round(r)%3*.5);q.drawImage(im,-12,-12,24,24);q.restore();pile.n=1};
 function drawWall(w,dark){const B=w.bricks,o=(b,im)=>{const s=b.sh?Math.sin(G.t*90)*1.6:0;put(im,w.ox+b.c*U+b.dx-BOX+s,w.oy+b.r*BH+b.dy-BOY)};
   if(!dark){g.globalAlpha=.2;for(const b of B)if(!b.gone&&b.edge&&b.a!==0){g.fillStyle='#120a2c';g.fillRect(w.ox+b.c*U+b.dx+7,w.oy+b.r*BH+b.dy+9,b.n*U,BH)}g.globalAlpha=1}
-  for(const b of B)if(!b.gone&&(b.edge||b.dx)&&b.a!==0)o(b,inkSpr(b.n));if(dark)return;
+  for(const b of B)if(!b.gone&&(dark||b.edge||b.dx)&&b.a!==0)o(b,inkSpr(b.n));if(dark)return;
   for(const b of B)if(!b.gone&&b.a!==0){o(b,brickSpr(b.col,b.n,b.k,b.hurt));}
   const sh=(G.t*.32%2.6)*700-200;for(const b of B)if(!b.gone&&b.a!==0){const a=b.fl>0?b.fl*.85:Math.max(0,1-Math.abs(b.c*U+b.r*BH*.8-sh)/46)*.34;if(a>.02){g.globalAlpha=a;o(b,whiteSpr(b.n))}if(b.k=='B'){g.globalAlpha=.35+.3*Math.sin(G.t*4+b.c);g.globalCompositeOperation='lighter';const X=w.ox+(b.c+1)*U+b.dx,Y=w.oy+(b.r+.5)*BH+b.dy;put(glow('#ffb01f',22),X-22,Y-22);g.globalCompositeOperation='source-over'}}g.globalAlpha=1}
 function face(w,i,o={}){const D=WORLDS[i],alive=(c,r)=>{const b=w.grid[Math.floor(r)]?.[Math.floor(c)];return b&&!b.gone&&(b.in||!run)};const m=D.mouth,tx=o.tx??hero.x,ty=o.ty??F;
   if(alive(m[0],m[1]))bossMouth(g,w.ox+m[0]*U,w.oy+m[1]*BH,m[2]*U/2*1.6,o.mouth||0,D.beam||'#ff8a1f');
-  for(const[c,r]of D.eyes)if(alive(c,r)){const x=w.ox+(c+.5)*U,y=w.oy+r*BH;bossEye(g,x,y,tx-x,ty-y,o.ang||.2,D.look,o.blink,c<11?1:-1)}}
+  for(const[c,r]of D.eyes)if(alive(c,r)&&alive(c-.8,r)&&alive(c+.8,r)){const x=w.ox+(c+.5)*U,y=w.oy+r*BH;bossEye(g,x,y,tx-x,ty-y,o.ang||.2,D.look,o.blink,c<11?1:-1)}}
 function trail(b){const n=b.tr.length/2,c=b.mega>0?'#ff6a1f':b.hot>=1?'#ffb01f':b.seek>0?'#ffe04a':BALLC[save.skin];for(let i=0;i<n;i++){const p=(i+1)/n;g.globalAlpha=p*.5;ell(g,b.tr[i*2],b.tr[i*2+1],b.r*p*.92,b.r*p*.92,c)}g.globalAlpha=1}
 function drawBall(b){trail(b);g.globalCompositeOperation='lighter';g.globalAlpha=.55;const gl=glow(b.mega>0||b.hot>=1?'#ff7a1f':BALLC[save.skin],30),z=b.r*3.4;put(gl,b.x-z,b.y-z,z*2,z*2);g.globalCompositeOperation='source-over';g.globalAlpha=1;
   if(b.mega>0||b.hot>=1){const a=Math.atan2(b.vy,b.vx)+Math.PI/2;g.save();g.translate(b.x,b.y);g.rotate(a);const k=Kit(g,1.8);for(const q of[-.6,0,.6])k.flame(q*b.r,b.r*.6,0);g.scale(1,-1);k.flame(-b.r*.55,-b.r*.5,b.r*.9);k.flame(b.r*.55,-b.r*.5,b.r*.9);k.flame(0,-b.r*.7,b.r*(1.1+Math.sin(G.t*30)*.12));g.restore()}
-  const im=ballSpr(save.skin,b.r>11?16:8),z2=im.w*(b.r/(b.r>11?16:8));g.save();g.translate(b.x,b.y);g.rotate(b.rot);put(im,-z2/2,-z2/2,z2,z2);g.restore();if(b.seek>0){g.strokeStyle='#ffe04a';g.lineWidth=1.5;g.setLineDash([4,4]);g.lineDashOffset=-G.t*20;g.beginPath();g.arc(b.x,b.y,b.r+6,0,7);g.stroke();g.setLineDash([])}}
+  ell(g,b.x,b.y,b.r+2.6,b.r+2.6,'#ffffffd0');const im=ballSpr(save.skin,b.r>11?16:8),z2=im.w*(b.r/(b.r>11?16:8));g.save();g.translate(b.x,b.y);g.rotate(b.rot);put(im,-z2/2,-z2/2,z2,z2);g.restore();if(b.seek>0){g.strokeStyle='#ffe04a';g.lineWidth=1.5;g.setLineDash([4,4]);g.lineDashOffset=-G.t*20;g.beginPath();g.arc(b.x,b.y,b.r+6,0,7);g.stroke();g.setLineDash([])}}
 const px=z=>Math.round(z*SC);
 function guy(who,x,y,z,o={}){const im=ppl(who,px(z),o.dir||'down',o.f||0,o.up?1:0,o.mood||'');g.save();g.translate(x,y);g.rotate(o.lean||0);g.scale(1/(o.sq||1),o.sq||1);g.drawImage(im,-z/2,-z*.955,z,z);g.restore()}
 function drawHero(){const h=hero,who=me.id=='nate'?'nate':'hero',z=me.id=='nate'?88:84,y=F-h.jump,sh=Math.sin(G.t*40)*(h.stun>0?2:0),x=h.x+sh;ell(g,h.x,F+1,26-h.jump*.1,6,'#120a2c55');
@@ -44,6 +44,8 @@ function hud(){const r=run,y=INSET;g.fillStyle='#231a3acc';g.beginPath();g.round
   word(g,Math.round(r.shown).toLocaleString(),W-64,y+21,25,'#fff',INK,5,'right');
   const st=starsFor(r.score),nx=CFG.starsAt[st],pv=CFG.starsAt[st-1];for(let i=0;i<5;i++)star5(g,W-128+i*15,y+40,6,i<st?'#ffdf4a':'#5a5280',INK,2.5);
   if(nx){const p=clamp((r.score-pv)/(nx-pv),0,1);g.fillStyle=INK;g.fillRect(W-196,y+36.5,58,8);g.fillStyle='#5a5280';g.fillRect(W-194.5,y+38,55,5);g.fillStyle='#ffdf4a';g.fillRect(W-194.5,y+38,55*p,5)}
+  // gold bolts still holding this wall up
+  if(wall&&G.mode!='build'){const B=wall.bricks.filter(b=>b.k=='B'),n=B.length,lit=B.filter(b=>!b.gone).length,x0=W/2-(n-1)*9;g.fillStyle='#231a3aaa';g.beginPath();g.roundRect(x0-13,y+53,(n-1)*18+26,19,9.5);g.fill();for(let i=0;i<n;i++){const p=[];for(let j=0;j<6;j++)p.push([x0+i*18+Math.cos(j*1.0472)*6.3,y+62.5+Math.sin(j*1.0472)*6.3]);path(g,p,i<lit?'#ffc21f':'#4a4270',INK,1.4);if(i<lit)ell(g,x0+i*18-.5,y+61.8,2.6,2.6,'#fff2a0')}}
   const m=mult();if(m>1&&G.mode=='play'){g.save();g.translate(W-34,y+78);const q=1+Math.max(0,.25-(G.t-(r.ct||0)))*1.4;if(r.pc!=r.combo){r.pc=r.combo;r.ct=G.t}g.scale(q,q);word(g,'x'+m,0,0,m>3?30:24,m>5?'#ff6a4a':m>2?'#ffdf4a':'#fff');word(g,r.combo+' hits',0,20,12,'#fff',INK,4);g.restore()}
   // smash meter on the baseplate
   const mx=70,mw=W-140,my=Math.min(H-44,F+30),full=r.smash>=1;g.fillStyle=INK;g.beginPath();g.roundRect(mx-4,my-4,mw+8,34,12);g.fill();g.fillStyle='#4a4270';g.beginPath();g.roundRect(mx,my,mw,26,9);g.fill();const n=12,u=mw/n;for(let i=0;i<Math.floor(r.smash*n+.001);i++){const c=full?['#f0382f','#ff8a1f','#ffcf2a','#37b84c','#2f74ee','#9252e0'][(i+Math.floor(G.t*8))%6]:'#ff8a1f';brickArt(g,mx+i*u+1,my+8,c,1,'',0,u-2,15)}
@@ -77,13 +79,13 @@ function frame(){g.setTransform(SC,0,0,SC,0,0);g.globalAlpha=1;const w=run?run.w
   for(const p of G.pops){const q=back(p.t/.2);g.globalAlpha=clamp((1.1-p.t)/.35,0,1);word(g,p.label,clamp(p.x,p.label.length*p.s*.26+4,W-p.label.length*p.s*.26-4),p.y-ease(p.t)*26,Math.max(1,p.s*q),p.c)}g.globalAlpha=1;
   g.restore();
   if(G.flash>0){g.fillStyle=`rgba(255,250,230,${still?0:Math.min(.5,G.flash*.7)})`;g.fillRect(0,0,W,H)}
-  hud();for(const b of G.banners)banner(b);if(!G.cut)drawSays();if(G.cut)cutIn();if(G.wipe)wipe()}
+  hud();for(const b of G.banners)banner(b);if(!G.cut)drawSays();if(G.cut)cutIn();if(G.hold>0){const q=1+G.hold%.5;g.fillStyle='#120a2c55';g.fillRect(0,0,W,H);word(g,Math.ceil(G.hold/.5),W/2,H*.5,80*q,'#ffdf4a',INK,14)}if(G.wipe)wipe()}
 // ---- home screen
 const LOGO=logoBricks();let pv=null,pvW=-1;
 function home(){const t=G.t,low=H<700;
   if(pvW!=homeW){pvW=homeW;const keepRun=run;run=null;pv=buildWall(WORLDS[homeW].map,true);run=keepRun;G.home=t}
   const locked=homeW>save.top,s=low?.52:.64,top=INSET+(low?226:256);g.save();g.translate(W/2-W*s/2,top+Math.sin(t*1.5)*5);g.scale(s,s);const q=back((t-G.home)/.4);g.translate(W/2,160);g.scale(q,q);g.translate(-W/2,-160);pv.ox=PX;pv.oy=0;
-  drawWall(pv,locked);if(!locked)face(pv,homeW,{mouth:(t%5)>4.1?1:0,ang:.2,blink:(t%3.4)<.12,tx:180+Math.sin(t)*160,ty:600});else word(g,'?',W/2,150,130,'#ffdf4a','#fff',0);g.restore();
+  drawWall(pv,locked);if(locked){for(const[c,r]of WORLDS[homeW].eyes){const X=pv.ox+(c+.5)*U,Y=r*BH,q=(t%3.4)<.12?.12:1;g.globalAlpha=.5;put(glow(WORLDS[homeW].look,40),X-40,Y-40);g.globalAlpha=1;g.save();g.translate(X,Y);g.rotate((c<11?1:-1)*.22);ell(g,0,0,14,8*q,WORLDS[homeW].look);ell(g,0,0,3.5,7*q,INK);g.restore()}word(g,'?',W/2,WORLDS[homeW].mouth[1]*BH+4,70,'#fff',INK,2)}else face(pv,homeW,{mouth:(t%5)>4.1?1:0,ang:.2,blink:(t%3.4)<.12,tx:180+Math.sin(t)*160,ty:600});;g.restore();
   const LS=W/(26.6*U);g.save();g.translate(W/2-22.6*U*LS/2-2,INSET+(low?62:70));g.scale(LS,LS);const pos=b=>{const p=clamp((t-.1-b.l*.06-(11-b.y)*.02)/.5,0,1);return[b.x*U-BOX,b.y*BH-BOY-(1-back(p))*420+Math.sin(t*2+b.l*.7)*2*(p>=1)]};for(const b of LOGO){const[x,y]=pos(b);put(inkSpr(b.n),x,y)}const sh=(t*.4%2.4)*500-120;for(const b of LOGO){const[x,y]=pos(b);put(brickSpr(b.c,b.n),x,y);const a=Math.max(0,1-Math.abs(b.x*U+b.y*9-sh)/40)*.6;if(a>.02){g.globalAlpha=a;put(whiteSpr(b.n),x,y);g.globalAlpha=1}}g.restore();
   const ty=F-(low?104:128);word(g,locked?`World ${homeW+1}`:WORLDS[homeW].name,W/2,ty,26);word(g,locked?`Beat ${WORLDS[homeW-1].boss} to open`:`Boss: ${WORLDS[homeW].boss}`,W/2,ty+23,15,'#ffdf9a',INK,4);
   ell(g,W/2,F+2,18,5,'#120a2c55');family('juniper',W/2,F,low?64:76,{pose:t%4.3<.13?'blink':'',item:'plan'});

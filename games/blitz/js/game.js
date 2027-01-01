@@ -25,14 +25,14 @@ function edges(w){for(const b of w.bricks){let e=b.c==0||b.c+b.n==COLS||b.r==0||
 // ---- run flow
 function startRun(w){run={score:0,shown:0,hearts:CFG.hearts,w,start:w,i:0,loop:0,combo:0,best:0,smash:0,walls:0,time:0,bricks:0,collapse:0,passed:false};G.pops.length=0;clearPile();Object.assign(hero,{wide:0,blast:0,mech:0,stun:0,cold:0});nextWall(true);if(!save.help){G.help=1}}
 function clearAir(){for(const k of['balls','loot','lobs','beams','shots','bugs','waves','ink'])G[k].length=0}
-function nextWall(fresh){clearAir();G.banners.length=G.guests.length=0;const W0=WORLDS[run.w],boss=run.i==3,L=boss?[W0.boss,W0.map]:W0.walls[run.i];wall=buildWall(L[1],boss);wall.t=0;wall.quiet=0;
+function nextWall(fresh){clearAir();G.hold=0;G.banners.length=G.guests.length=0;const W0=WORLDS[run.w],boss=run.i==3,L=boss?[W0.boss,W0.map]:W0.walls[run.i];wall=buildWall(L[1],boss);wall.t=0;wall.quiet=0;
   if(boss){const cs=wall.bricks.flatMap(b=>[b.c,b.c+b.n]),lo=Math.min(...cs),hi=Math.max(...cs);wall.boss={t:0,next:3.4,n:0,mouth:0,blink:0,hit:0,amp:Math.min(lo,COLS-hi)*U+9,lo,hi,dead:0,bolts:wall.bricks.filter(b=>b.k=='B').length}}
   const mid=wall.rows/2;for(const b of wall.bricks){b.d=(wall.rows-b.r)*.045+Math.abs(b.c-11)*.012+R()*.06;b.dx0=(b.c+b.n/2-11)*rr(6,16)+rr(-40,40);b.dy0=boss?-rr(260,460):(b.r<mid?-1:1)*rr(120,420);b.in=0}
   mode('build');SND.play(run.w,boss?2:1);if(boss){G.banners.push({k:'boss',t:0,d:2.6,a:L[0],b:W0.bsub,c:W0.body});sfx.warn();setTimeout(()=>G.mode=='build'&&sfx.roar(),900)}else G.banners.push({k:'name',t:0,d:1.9,a:L[0],b:`${W0.name}, wall ${run.i+1}`,c:W0.body});
   G.buildT=crewBuild();hero.yay=0}
 function mode(m){G.mode=m;G.mt=0}
 function serve(){G.balls=[{x:hero.x,y:shieldY()-12,vx:0,vy:0,r:8,tr:[],stuck:1,hot:0,mega:0,rot:0}];run.combo=0;mode('serve')}
-function launch(){if(G.mode!='serve')return;const b=G.balls[0],a=aim(),v=speed();b.stuck=0;b.vx=Math.sin(a)*v;b.vy=-Math.cos(a)*v;hero.bend=6;sfx.bounce(1);burst(b.x,b.y,8,BALLC[save.skin]);mode('play');G.help=0;if(!save.help){save.help=true;keep()}}
+function launch(){if(G.mode!='serve')return;G.banners=G.banners.filter(q=>q.k!='name'&&q.k!='boss');for(const q of G.guests)q.t=Math.max(q.t,q.d-.4);const b=G.balls[0],a=aim(),v=speed();b.stuck=0;b.vx=Math.sin(a)*v;b.vy=-Math.cos(a)*v;hero.bend=6;sfx.bounce(1);burst(b.x,b.y,8,BALLC[save.skin]);mode('play');G.help=0;if(!save.help){save.help=true;keep()}}
 const aim=()=>Math.sin(G.mt*1.9)*.8;
 const speed=()=>Math.min(CFG.ballMax,CFG.ballSpeed+run.w*CFG.speedPerWorld+run.loop*CFG.speedPerLoop+Math.min(60,(wall?.t||0)*.8));
 function keep(){window.EG&&EG.save(save)}
@@ -45,7 +45,7 @@ function damage(b,d,src){if(b.gone||G.mode!='play')return false;b.hp-=d;b.fl=1;w
   if(b.hp>0){b.hurt++;b.sh=.25;sfx.clank();spark(x,y,5,'#fff2a0');if(b.k=='B'){G.shake=Math.max(G.shake,3);if(wall.boss){wall.boss.hit=.5}}return false}
   unhook(b);run.combo++;run.bricks++;run.best=Math.max(run.best,run.combo);if(run.smash<1&&src!='wave')run.smash=Math.min(1,run.smash+1/CFG.smashNeed);if(run.smash>=1&&!run.ready){run.ready=1;sfx.loot()}
   const m=mult();points(CFG.brick*m,x,y,run.combo%4==0?13+Math.min(9,m):0,m>3?'#ffdf4a':'#fff');shatter(b,x,y,1);sfx.click(run.combo);
-  if(run.combo==12||run.combo==24||run.combo==40||run.combo==60)G.banners.push({k:'call',t:0,d:1,a:{12:'Brick-tastic!',24:'Unstoppable!',40:'Brick storm!',60:'Legendary!'}[run.combo]});
+  if(run.combo==12||run.combo==24||run.combo==40||run.combo==60)shout({k:'call',t:0,d:1,a:{12:'Brick-tastic!',24:'Unstoppable!',40:'Brick storm!',60:'Legendary!'}[run.combo]});
   if(b.k=='B'){points(CFG.bolt,x,y-10,20,'#ffcf2a');sfx.bolt();G.shake=Math.max(G.shake,7);G.stop=.05;ring(x,y,'#ffcf2a',70);spark(x,y,18,'#ffcf2a');G.bits.push({x,y,vx:rr(-60,60),vy:-260,r:0,vr:12,c:'#ffcf2a',k:2,l:4});if(wall.boss&&!wall.bricks.some(o=>!o.gone&&o.k=='B'))killBoss()}
   if(b.k=='T')blast(x,y,54);if(b.k=='Q')drop(x,y);else if(b.k=='G')coins(x,y,2);else if(R()<CFG.dropChance&&!wall.boss)drop(x,y);else if(R()<.08)coins(x,y,1);
   return true}
@@ -74,7 +74,7 @@ function coins(x,y,n){for(let i=0;i<n;i++)G.coins.push({x,y,vx:rr(-1,1)*(40+n*6)
 function take(l){const c=LOOT[l.id];pop(l.x,shieldY()-26,c[1]+'!',shade(c[0],.35),19);burst(l.x,l.y,14,c[0]);sfx.loot();points(50,0,0,0);hero.yay=.9;
   if(l.id=='multi'){if(G.mode=='serve')launch();const src=G.balls.filter(b=>!b.stuck).slice(0,4);if(!src.length&&G.balls[0])src.push(G.balls[0]);for(const b of src)for(const a of[-.42,.42]){if(G.balls.length>=12)break;const q=b.stuck?-Math.PI/2:Math.atan2(b.vy,b.vx),v=speed();G.balls.push({...b,tr:[],stuck:0,vx:Math.cos(q+a)*v,vy:-Math.abs(Math.sin(q+a)*v)})}}
   if(l.id=='mega')G.balls.forEach(b=>b.mega=9);if(l.id=='seek')G.balls.forEach(b=>b.seek=10);if(l.id=='wide')hero.wide=16;if(l.id=='blast')hero.blast=10;if(l.id=='net')run.net=Math.min(2,(run.net||0)+1);if(l.id=='heart'){run.hearts=Math.min(CFG.maxHearts,run.hearts+1);crewHeart()}
-  if(l.id=='mech'){hero.mech=12;G.shake=8;G.flash=.4;sfx.smash();G.banners.push({k:'call',t:0,d:1.1,a:'Titan suit!'})}}
+  if(l.id=='mech'){hero.mech=12;G.shake=8;G.flash=.4;sfx.smash();shout({k:'call',t:0,d:1.1,a:'Titan suit!'})}}
 // ---- the big move: E swings his brick sword, Nate Daddy throws the dad hammer
 function smash(){if(G.mode!='play'||run.smash<1||hero.stun>0)return;run.smash=0;run.ready=0;G.cut=.0001;sfx.smash()}
 function smashGo(){hero.jump=.01;hero.jv=250;hero.yay=.8;G.waves.push({x:hero.x,y:shieldY()-20,w:me.id=='nate'?112:112,hit:new Set,t:0});G.shake=14;G.flash=.35;ring(hero.x,F-10,'#fff',150);for(let i=0;i<14;i++)G.sparks.push({x:hero.x+rr(-30,30),y:F,vx:rr(-1,1)*200,vy:rr(-90,-10),l:.6,m:.6,c:'#fff',s:rr(5,10),puff:1})}
@@ -90,13 +90,14 @@ function bonk(id){if(hero.stun>0||hero.safe>0)return;if(hero.mech>0){hero.mech=M
 // ---- losing
 function dropHeart(){run.hearts--;run.combo=0;G.shake=12;sfx.lose();hero.oh=1.3;Object.assign(hero,{wide:0,blast:0,mech:0});pop(180,F-150,run.hearts>0?'Ouch!':'Smashed out!','#ff8a9a',26);if(run.hearts<=0){mode('over');G.slow=1;later(1.3,()=>finish())}else{mode('lost')}}
 let finished=false;
-function finish(){if(!run||finished||run.over)return;finished=true;run.over=true;timers.length=0;G.wipe=0;G.cut=0;const r=run;mode('done');SND.stop();onFinish(r).finally(()=>finished=false)}
-function wallDown(){mode('clear');run.walls++;const boss=run.i==3,tb=Math.max(0,Math.round((90-wall.t)*8)),b=(boss?CFG.bossBonus:CFG.wallBonus);points(b+tb,0,0,0);hero.yay=3;sfx.win();G.banners.push({k:'down',t:0,d:boss?2.6:1.8,a:boss?`${WORLDS[run.w].boss} smashed!`:'Wall down!',b:`+${Math.round((b+tb)*wf()).toLocaleString()}`});for(const q of G.balls)burst(q.x,q.y,10,BALLC[save.skin]);G.balls.length=0;crewClear(boss,!save.boss.includes(run.w));
+function finish(){if(!run||finished||run.over)return;finished=true;run.over=true;timers.length=0;G.wipe=0;G.cut=0;G.hold=0;const r=run;mode('done');SND.stop();onFinish(r).finally(()=>finished=false)}
+function wallDown(){mode('clear');run.walls++;const boss=run.i==3,tb=Math.max(0,Math.round((90-wall.t)*8)),b=(boss?CFG.bossBonus:CFG.wallBonus);points(b+tb,0,0,0);hero.yay=3;sfx.win();G.banners=G.banners.filter(q=>q.k!='call');G.banners.push({k:'down',t:0,d:boss?2.6:1.8,a:boss?`${WORLDS[run.w].boss} smashed!`:'Wall down!',b:`+${Math.round((b+tb)*wf()).toLocaleString()}`});for(const q of G.balls)burst(q.x,q.y,10,BALLC[save.skin]);G.balls.length=0;crewClear(boss,!save.boss.includes(run.w));
   if(boss){if(!save.boss.includes(run.w)){save.boss.push(run.w);G.banners.push({k:'tip',t:-2.7,d:2.6,a:'New ball: '+BALLS[run.w+1][0]})}if(run.hearts<CFG.maxHearts){run.hearts++;pop(60,60,'+1 heart','#ff9ab0',16)}save.top=Math.max(save.top,Math.min(5,run.w+1));keep()}}
 function advance(){if(run.i<3){run.i++;nextWall()}else{G.wipe=.001;G.wiped=0}}
 function wiped(){run.i=0;run.w++;if(run.w>5){run.w=0;run.loop++}clearPile();G.fall.length=G.coins.length=G.bits.length=0;nextWall()}
 // ---- one tick
-function tick(raw){G.t+=raw;
+const shout=b=>{G.banners=G.banners.filter(q=>q.k!='call');G.banners.push(b)};
+function tick(raw){G.t+=raw;if(G.hold>0){G.hold-=raw;return}
   if(G.wipe){G.wipe+=raw/1.5;if(G.wipe>=.5&&!G.wiped){G.wiped=1;wiped()}if(G.wipe>=1)G.wipe=0}
   if(G.cut){G.cut+=raw;if(G.cut>.72){G.cut=0;smashGo()}fxTick(raw*.1);return}
   if(G.stop>0){G.stop-=raw;return}

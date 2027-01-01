@@ -35,10 +35,10 @@ function EGHost(L){const{$,el,Store,cam,scene,isles,still,blip}=L,N=HOST.name,J=
   if(un.length)return`You haven't tried ${GAMES[pick(un)].name} yet.`;const d=Store.player(Store.me).stars-Store.player(Store.rivalOf(Store.me)).stars;
   return d>0?`You're ${plural(d,'star')} ahead of ${other()}. Keep going!`:d<0?`${other()} is ${plural(-d,'star')} ahead. You can catch up!`:`You and ${other()} are tied!`};
  const open=g=>Store.team()>=CONFIG.unlock[g],U=CONFIG.unlock;
- const here=()=>{const i=L.at();return i=='pad'?`This is Legend Island, where the big adventures live. ${goal()}`:i==Store.me?`This is your island. Tap a building to play. ${goal()} ${tip()}`:`This is ${PEOPLE[i].name}'s island. Tap a building to see the score you have to beat. ${tip()}`};
+ const here=()=>{const i=L.at();return i=='land'?`This is Brickland! It's one world for you and ${other()}, and everything you build stays there. Tap it to jump in. It's open from the very first day.`:i=='pad'?`This is Legend Island, where the big adventures live. ${goal()}`:i==Store.me?`This is your island. Tap a building to play. ${goal()} ${tip()}`:`This is ${PEOPLE[i].name}'s island. Tap a building to see the score you have to beat. ${tip()}`};
  const ASK=[['What should I do next?',()=>`${goal()} ${tip()}`],
   ['How do stars work?',()=>`Every game you play pays 1 to 5 stars. You get a bonus star for a new best, for beating ${other()}'s best, and for your first game of the day. Every star is a brick on your island!`],
-  ['What is Legend Island?',()=>`It's the island in the middle, and you and ${other()} build it together. ${open('quest')?'The castle is open':`The castle opens at ${U.quest} stars`}, ${open('wild')?'the wildlings are out':`the wildlings at ${U.wild}`}, and ${open('rocket')?'you built the whole rocket!':`at ${U.rocket}... I promised not to say.`}`],
+  ['What is Legend Island?',()=>`It's the island with the castle, and you and ${other()} build it together. ${open('quest')?'The castle is open':`The castle opens at ${U.quest} stars`}, ${open('wild')?'the wildlings are out':`the wildlings at ${U.wild}`}, and ${open('rocket')?'Brickship is ready to fly!':`at ${U.rocket}... I promised not to say.`}`],
   ['Show me around',()=>{tour();return null}]];
  const TOUR=()=>{const me=Store.me,o=Store.rivalOf(me);return[
   [me,`Hey ${PEOPLE[me].name}! I'm ${N}. I'm the host around here. Welcome to E Games!`],
@@ -47,13 +47,24 @@ function EGHost(L){const{$,el,Store,cam,scene,isles,still,blip}=L,N=HOST.name,J=
   ['pad',`This is Legend Island. You and ${other()} build it together, so stars from both of you count.`],
   ['pad',open('quest')?`The big adventures live here. ${goal()}`:`The castle opens at ${U.quest} stars. The wildlings wake up at ${U.wild}. And at ${U.rocket}... nope. My lips are sealed.`],
   [o,`That's ${other()}'s island. Swipe over any time to see how it's going, and try to beat those scores.`],
+  ['land',`And this is Brickland. You and ${other()} share it. Build anything you want, and next time you look, something new might be standing there.`],
   [me,'The trophy shows who is winning. Stuck? Tap my face. And if you ever catch me hiding, I owe you a star!','#board']]};
  // ----- the talking card
  const ring=s=>{for(const q of document.querySelectorAll('.glow'))q.classList.remove('glow');if(s)$(s).classList.add('glow')};
  function speak(text,btns,mode){L.closeCard();home();talk=mode;T.hidden=false;B.classList.add('out');for(const q of['#nav','#goal'])$(q).hidden=true;T.querySelector('p').textContent=text;const R=T.querySelector('.ask');R.className='ask '+mode;R.replaceChildren(...btns.map(([t,f,c])=>{const b=el('button',c||'',t);b.onclick=f;return b}));chatter=Math.min(3.2,text.length*.032);yap()}
  const yap=()=>[0,90,200,290].forEach((d,i)=>setTimeout(()=>blip(150+Math.random()*90,130+Math.random()*60,.08,.05),d));
  function close(){if(!talk)return;talk=null;T.hidden=true;ring();B.classList.remove('out');if($('#pick').hidden&&$('#party').hidden)for(const q of['#nav','#goal'])$(q).hidden=false;idle=0}
- function menu(t){ring();speak(t||here(),ASK.map(([q,a])=>[q,()=>{const s=a();if(s)menu(s)}]),'menu')}
+ function menu(t){ring();speak(t||here(),[...ASK.map(([q,a])=>[q,()=>{const s=a();if(s)menu(s)}]),Store.test?['Back to test mode',testMenu,'dim wide']:[`I'm ${N}, let me in`,code,'dim wide']],'menu')}
+ // ----- his own way in: a code opens test mode
+ function testMenu(){ring();const o=Store.rivalOf(Store.me);speak("Test mode is on. Every game is open, and nothing you do here changes E's or Nate Daddy's stars, scores or saves.",[[`Play as ${PEOPLE[o].name}`,()=>{Store.setMe(o);L.turn(o);testMenu()}],['Start my test saves over',()=>{Store.testClear();close();L.toast('Test saves cleared. ','Fresh start!')}],['Ask for help',()=>menu()],['Leave test mode',()=>{close();L.test(false)},'go']],'menu')}
+ const K=$('#code');let typed='',tries=0;
+ const dots=()=>[...K.querySelectorAll('.dots i')].forEach((d,i)=>d.className=i<typed.length?'on':'');
+ function code(){close();typed='';dots();K.hidden=false;K.classList.remove('no');K.querySelector('h2').textContent=`${N}'s code`}
+ const right=async s=>{const c=crypto.subtle,e=new TextEncoder,k=await c.importKey('raw',e.encode(s),'PBKDF2',false,['deriveBits']),b=await c.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(HOST.salt),iterations:600000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')==HOST.key};
+ async function key1(c){if(typed.length>3)return;if(c=='⌫')typed=typed.slice(0,-1);else typed+=c;dots();blip(420+40*(+c||0),480+40*(+c||0),.06);if(typed.length<4)return;K.querySelector('h2').textContent='Checking...';let ok=false;try{ok=await right(typed)}catch{}if(K.hidden)return;
+  if(ok){tries=0;K.hidden=true;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>blip(f,f,.14,.07),i*90));L.test(true);testMenu();return}
+  tries++;K.classList.add('no');blip(200,120,.25,.08);K.querySelector('h2').textContent=tries>2?'Nice try, detective':'Not that one';setTimeout(()=>{typed='';dots();K.classList.remove('no')},650)}
+ K.querySelector('.keys').append(...['1','2','3','4','5','6','7','8','9','','0','⌫'].map(c=>{const b=el('button','',c);if(!c)b.style.visibility='hidden';if(c=='⌫')b.setAttribute('aria-label','Delete');b.onclick=()=>key1(c);return b}));K.querySelector('.x').onclick=()=>K.hidden=true;
  function tour(i=0){const S=TOUR(),[w,t,hi]=S[i],end=i==S.length-1,done=()=>{met[Store.me]=1;J.set('eg-host',met);close()};L.turn(w);ring(hi);speak(t,end?[["Let's play!",done,'go']]:[['Skip',()=>{done();L.turn(Store.me)},'dim'],['Next',()=>tour(i+1),'go']],'tour')}
  T.querySelector('.x').onclick=()=>{if(talk=='tour'){met[Store.me]=1;J.set('eg-host',met)}close()};B.onclick=()=>talk?close():run?.k=='hide'?tease():menu();
  const tease=()=>{L.toast(`${N} isn't here. Look around for a red beard!`);blip(700,500,.1)};
@@ -68,10 +79,10 @@ function EGHost(L){const{$,el,Store,cam,scene,isles,still,blip}=L,N=HOST.name,J=
  const line=()=>{for(let i=0;i<6;i++){const t=Math.random()<.5?pick(JOKES):Math.random()<.5?goal():tip();if(t!=lastLine)return t}return JOKES[0]};
  function visit(text){home();const s=Math.random()<.5?-1:1;run={k:'fly',t:0,s,text:text||line(),say:0};head.scale.setScalar(5);head.visible=true;B.classList.add('out');blip(300,700,.3,.04)}
  // peek out from behind something: try a few places and raise the head until about half of it shows
- const DENS={own:[[.5,-15],[-13,-12],[-5,-12.5],[13,-10],[12.5,-12],[-12.5,-2],[5,1.5],[-15.5,-5],[3,-14]],pad:[[7,6],[4.5,6],[9.5,6.4],[4,-14],[-12,-12],[12.5,-11],[-5,-14],[-13,-5],[-7,1]]};
+ const DENS={own:[[.5,-15],[-13,-12],[-5,-12.5],[13,-10],[12.5,-12],[-12.5,-2],[5,1.5],[-15.5,-5],[3,-14]],land:[],pad:[[7,6],[4.5,6],[9.5,6.4],[4,-14],[-12,-12],[12.5,-11],[-5,-14],[-13,-5],[-7,1]]};
  function den(){const I=isles[L.at()],C=I.g.worldToLocal(cam.position.clone()),boxes=[];for(const c in I.bw.ch)for(const m of I.bw.ch[c].mesh)if(m.geometry==GEO.box)for(let j=0;j<m.count;j++)boxes.push(m.items[j]);
   const clear=(x,y,z)=>{const d=[x-C.x,y-C.y,z-C.z],o=[C.x,C.y,C.z];for(const b of boxes){let a=0,e=.995,hit=1;for(let k=0;k<3;k++){const p=(b.p[k]-b.s[k]/2-o[k])/d[k],q=(b.p[k]+b.s[k]/2-o[k])/d[k];a=Math.max(a,Math.min(p,q));e=Math.min(e,Math.max(p,q));if(a>e){hit=0;break}}if(hit)return false}return true};
-  const P=[[0,1.5],[0,.8],[-.9,.5],[.9,.5],[0,0],[-1.1,-.3],[1.1,-.3],[0,-.9],[-.7,-1.3],[.7,-1.3]],list=DENS[I.id=='pad'?'pad':'own'].slice().sort(()=>Math.random()-.5);
+  const P=[[0,1.5],[0,.8],[-.9,.5],[.9,.5],[0,0],[-1.1,-.3],[1.1,-.3],[0,-.9],[-.7,-1.3],[.7,-1.3]],list=(DENS[I.id]||DENS.own).slice().sort(()=>Math.random()-.5);
   for(const[x,z]of list)for(let y=-3;y<15;y+=.5){const n=P.filter(([a,b])=>clear(x+a,y+b,z)).length;if(n<5)continue;if(n>8)break;
    v.set(x,y+.6,z);I.g.localToWorld(v);v.project(cam);const sx=(v.x+1)/2*innerWidth,sy=(1-v.y)/2*innerHeight,e=document.elementFromPoint(sx,sy);if(sx<26||sx>innerWidth-26||e?.id!='sky')break;return{I,x,y,z}}
   return null}
@@ -79,13 +90,13 @@ function EGHost(L){const{$,el,Store,cam,scene,isles,still,blip}=L,N=HOST.name,J=
   if(!found())L.toast(`${N} is hiding. `,'Find the red beard for a star!');blip(820,1100,.09);setTimeout(()=>blip(900,1250,.09),130)}
  function caught(){const r=found()?0:Store.award('host',key().slice(5),1,'Found '+N).earned;home();run={k:'pop',t:0};head.scale.setScalar(6);head.visible=true;B.classList.add('out');[660,880,1320].forEach((f,i)=>setTimeout(()=>blip(f,f,.14,.07),i*90));if(r)L.party(70);
   run.say=0;run.text=r?pick(['You got me! Was it the beard? Here is your star.','No way! Nobody checks there. Take a star.']):pick(['Found me again! One star a day, but I am very impressed.','You are way too good at this.'])}
- return{get talking(){return!!talk},close(){close();home();idle=0},cheer(r){cheers=r},
+ return{testMenu,get talking(){return!!talk||!K.hidden},close(){close();home();idle=0},cheer(r){cheers=r},
   tap(x,y){if(talk=='menu'){close();return true}if(talk)return true;if(!head.visible)return false;const[a,b]=spot();if(Math.hypot(x-a,y-b)>Math.max(40,size()*.55))return false;if(run.k=='hide')caught();else menu();return true},
   frame(dt,t){const clear=L.free()&&!talk;
    if(chatter>0){chatter-=dt;mouthT+=dt}const m=chatter>0&&mouthT%.22<.12?1:0,b=!m&&t%3.9<.13&&!still?1:0;mat.map=tex[m?1:b?2:0];draw(B.querySelector('canvas'),0,b);if(talk)draw(T.querySelector('canvas'),m,b);
    if(run&&!clear&&!talk)home();
    if(!talk&&clear){idle+=dt;
-    if(!met[Store.me]){if(idle>.8)tour();return}
+    if(!met[Store.me]&&!Store.test){if(idle>.8)tour();return}
     if(cheers&&idle>1.5&&!run){const c=cheers,g=GAMES[c.g].name;cheers=null;visit(c.beatRival?`You beat ${other()} at ${g}! I saw the whole thing!`:pick([`New best in ${g}! My beard stood straight up!`,`New best in ${g}! That was legendary.`]))}
     else if(!run&&(wait-=dt)<0){wait=35+Math.random()*45;Math.random()<(found()?.3:.6)?hide():visit()}}
    if(!run)return;run.t+=dt;const u=run.t,hov=still?0:Math.sin(t*2.1)*.35;

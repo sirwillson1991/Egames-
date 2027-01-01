@@ -16,7 +16,7 @@ async function intro(){
   await goTo('home',4,5,'right');await wait(300);
   if(G.who=='hero'){await say('Morning, bud! Did you hear? The lanterns are out. ALL of them. I had to eat cereal in the dark.','nate');await say('Old Bram is looking for two people brave enough to light them again. One of them is obviously going to be me.','nate');await say('Race you there! Loser does the dishes. For a WEEK.','nate')}
   else{await say('Dad! Dad! Dad! Wake up! The lanterns went out! This is the best day of my LIFE!','hero');await say('Old Bram needs two trail guides and I already told him we\'re coming. You\'re old, so you can go second.','hero');await say('Race you there! Loser does the dishes. For a WEEK!','hero')}
-  set('woke');await refresh();await note('Use the arrows to walk. Press the big button to talk, open and read things.')}
+  set('woke');await refresh();await note('Tap the map to walk there. Tap people to talk to them. The arrows and the big button work too!')}
 // ---------- Old Bram's house
 const COUNTER={toastle:'glubbin',glubbin:'fernlet',fernlet:'toastle'};
 async function labScene(){if(F('partner'))return;

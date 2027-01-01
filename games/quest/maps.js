@@ -95,7 +95,7 @@ const ROOMS={
 '#S........h#',
 '#...h...1..#',
 '#..........#',
-'#####..#####'],open:['crystals'],hide:{'10,5':1},npc:[{x:2,y:6,k:'baker'}],hint:['That crystal wants sunlight.','With the Sunplate, stand in the light below the crystal, hold the item button and face up.']},
+'#####..#####'],open:['crystals'],hide:{'10,5':1},npc:[{x:2,y:6,k:'baker'}],hint:['That crystal wants sunlight.','With the Sunplate, stand in the light below the crystal, hold B and face up.']},
 'w:2,0':{n:'Crown Keep',th:'ash',m:[
 '############',
 '##XXXXXXXX##',

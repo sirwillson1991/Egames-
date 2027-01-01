@@ -28,6 +28,10 @@ const WOOD='#8a5a34',WOOD2='#a8703f',GOLD='#ffc62e',DARK='#2c2944';
 const SPOTS={mine:{p:[8,10,-8],b:[4,0,-13,10,10,9]},corner:{p:[9,3,5.2],b:[4,0,3,10,4,9]},dash:{p:[-5,13,-9],b:[-12,0,-13,14,15,7]},pong:{p:[-3,2.6,9],b:[-7,0,6,8,4,6]},blitz:{p:[-9.5,8.4,0],b:[-14,0,-2,8,9,4]}};
 // the shared middle island: the big games both players build together
 const LEGENDS={quest:{p:[-3,15,-8],b:[-9,0,-13,13,15,9]},wild:{p:[-9.5,7.5,1],b:[-14,0,-3,8,8,9]},rocket:{p:[9,20,-3],b:[5,0,-7,9,20,8]}};
+// Brickland: one world both players build in. The island on top is the real one, made small (games/land/mini.js)
+const LANDS={land:{p:[0,13.5,-4],b:[-13,0,-13,26,9,26]}};
+function floatBase(){const B=new Build;underside(B,15.4,{rock:'#8d8799'});return B}
+const PLACES={e:SPOTS,nate:SPOTS,pad:LEGENDS,land:LANDS};
 function underside(B,R,skin,rim){for(let k=1;k<=9;k++){const r=R*Math.pow(1-k/10,.62),c=k<3?'#8a5a3a':skin.rock;B.tiles(-1-k,(x,z)=>{const q=Math.hypot(x+.5,z+.5)+hash(x,k,z)*1.2;return q<r&&(q>r-2.6||k==9)?(hash(x>>1,k,z>>1)>.95&&k>3?'#62e0e8':hash(x>>1,k*3,z>>1)>.6?shade(c,-.14):c):null},{stud:0})}}
 const edge=(x,z,R)=>{const a=Math.atan2(z+.5,x+.5);return Math.hypot(x+.5,z+.5)<R+Math.sin(a*3+1)*.7+Math.sin(a*7)*.45};
 function island(id){const K=SKINS[id],B=new Build,R=14.2,L=i=>K.leaf[i%3];

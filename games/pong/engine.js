@@ -24,7 +24,7 @@ function setup(){const a=G.arena;G.bricks=[];G.fire=[];G.stars=[];G.picks=[];
 const other=p=>p==G.me?G.op:G.me;
 const posts=()=>G.arena==1&&G.mode!='run'?58:0;
 function burst(x,y,c,n=12,v=170,s=4){if(G.parts.length>170)return;for(let i=0;i<n;i++){const a=R01()*6.28,u=v*(.3+R01());G.parts.push({x,y,vx:Math.cos(a)*u,vy:Math.sin(a)*u,t:0,d:.35+R01()*.4,c:Array.isArray(c)?pick(c):c,s:s*(.5+R01())})}}
-const pop=(x,y,s,c='#fff',z=20)=>G.pops.push({x,y,s,c,z,t:0});
+const pop=(x,y,s,c='#fff',z=20,flip=0)=>G.pops.push({x,y,s,c,z,t:0,flip:flip&&G.mode=='vs'});
 const mood=(p,m,d=1)=>{p.mood=m;p.moodT=d};
 function startServe(p){G.phase='serve';G.pt=0;G.rally=0;G.serve=p.side;G.fire=[];G.picks=[];G.nextPick=4+R01()*3;if(G.arena==1&&G.mode=='tour')G.op.saves=1;
   G.balls=[{x:p.x,y:p.y-p.side*19,vx:0,vy:0,r:9,sp:(G.mode=="run"?350:315)*LV[G.level].sp,mul:1,spin:0,held:p,last:p,trail:[],ghost:0,pc:0,sup:0}]}
@@ -65,14 +65,14 @@ function hit(p,b){
   let a=wall?clamp(Math.atan2(b.vx,Math.abs(b.vy))+(R01()-.5)*.7,-1,1):clamp(rel*.98+p.v*.00035,-1.06,1.06);b.vx=Math.sin(a);b.vy=-p.side*Math.cos(a);b.y=p.y-p.side*(b.r+9);
   b.spin=wall?0:clamp(p.v/420,-1,1)*1.5;b.mul=1;b.sup=0;b.ghost=0;b.last=p;b.pc=.1;b.hops=0;b.sp=Math.min(SPMAX(),b.sp*1.035+(perfect?9:0));p.anim=.2;if(vol){b.mul=1+vol*.04;if(vol>1){pop(b.x,b.y+30,vol>2?'TRIPLE PASS!':'DOUBLE PASS!','#ff9ad5',18)}}for(const q of foes(p)){replan(q);q.think=.1+.1/LV[G.level].ai}
   const c=p.cpu?'#fff':TEAM[p.who];
-  if(!wall){G.rally++;G.hits++;G.bestRally=Math.max(G.bestRally,G.rally);const o=lead(p);o.charge=Math.min(100,o.charge+(perfect?24:14)*(G.arena==6?1.25:1));if(p.charge>=100&&!p.said){p.said=1;emit('full');if(!p.cpu)pop(p.x,p.y-p.side*40,'SUPER READY','#ffe45c',17)}if(p.charge<100)p.said=0;
+  if(!wall){G.rally++;G.hits++;G.bestRally=Math.max(G.bestRally,G.rally);const o=lead(p);o.charge=Math.min(100,o.charge+(perfect?24:14)*(G.arena==6?1.25:1));if(p.charge>=100&&!p.said){p.said=1;emit('full',p==G.me?1:0);if(!p.cpu)pop(p.x,p.y-p.side*40,'SUPER READY','#ffe45c',17,p.side<0)}if(p.charge<100)p.said=0;
     if(G.mode=='run'){G.combo=perfect?G.combo+1:0;score(perfect?20:10,b.x,b.y-24);if(G.hits%10==0)nextRun()}
     if(G.rally==8)say('HEATING UP!','8 hit rally',.9,'#ffb01f');if(G.rally==16)say('ON FIRE!','16 hit rally',1,'#ff8a24');if(G.rally==26)say('THUNDER RALLY!','26 hits and counting',1.3);if(G.rally==40)say('LEGENDARY!','40 hits!',1.5,'#ff6fae')}
-  if(perfect){p.perfect++;pop(b.x,b.y-p.side*26,'PERFECT!','#ffe45c',19);burst(b.x,b.y,['#ffe45c','#fff'],12,200);emit('perfect',G.rally)}else{burst(b.x,b.y,c,7,130,3);emit(wall?'wall':'hit',G.rally)}
+  if(perfect){p.perfect++;pop(b.x,b.y-p.side*26,'PERFECT!','#ffe45c',19,p.side<0);burst(b.x,b.y,['#ffe45c','#fff'],12,200);emit('perfect',G.rally)}else{burst(b.x,b.y,c,7,130,3);emit(wall?'wall':'hit',G.rally)}
   if(lead(p).armed){p.said=0;superShot(lead(p),b)}}
 function nextRun(){G.arena=(G.arena+1)%8;setup();G.flash=.6;score(100,180,MID+60);say(BEST[G.arena].place,'+100 bonus',1.4);emit('arena')}
 function wakePick(){const ids=['big','multi','shield','freeze','bolt'];G.picks.push({id:pick(G.mode=='run'?['big','multi','shield','bolt']:ids),x:60+R01()*240,y:MID+(R01()-.5)*130,t:0})}
-function take(q,p){emit('pick');burst(q.x,q.y,['#ffe45c','#fff','#45c8ff'],18,220);const e=other(p),n={big:'BIG PADDLE',multi:'MULTI BALL',shield:'SHIELD UP',freeze:'FREEZE!',bolt:'FULL POWER'}[q.id];pop(q.x,q.y,n,'#fff',19);
+function take(q,p){emit('pick');burst(q.x,q.y,['#ffe45c','#fff','#45c8ff'],18,220);const e=other(p),n={big:'BIG PADDLE',multi:'MULTI BALL',shield:'SHIELD UP',freeze:'FREEZE!',bolt:'FULL POWER'}[q.id];pop(q.x,q.y,n,'#fff',19,p.side<0);
   if(q.id=='big')p.big=9;if(q.id=='shield')lead(p).shield=1;if(q.id=='freeze')for(const f of foes(p))f.slow=2.4;if(q.id=='bolt')lead(p).charge=100;
   if(q.id=="multi"&&G.balls.length<7){const b=G.balls[0];for(const k of[-.6,.6]){const c=Math.cos(k),s=Math.sin(k),n={...b,vx:b.vx*c-b.vy*s,vy:b.vx*s+b.vy*c,trail:[],mul:1,sup:0,held:null,pass:null,passes:0};norm(n);G.balls.push(n)}}}
 function goal(loser,b){const w=other(loser);b.dead=1;G.zaps.push({x:b.x,side:loser.side,t:0});burst(b.x,loser.side>0?B:T,[BEST[G.arena].hot,'#fff','#ff8a24'],34,330,6);G.rings.push({x:b.x,y:loser.side>0?B:T,t:0,c:'#fff'});G.shake=14;G.flash=.55;
@@ -124,7 +124,7 @@ function step(dt0){if(!G)return;G.clock+=dt0;
   if(a==3){G.portals[0].y=MID-80+Math.sin(G.t*.7)*60;G.portals[1].y=MID+80+Math.sin(G.t*.55+2)*60;}
   if(a==7){G.cloudT-=dt;if(G.cloudT<0){G.cloudT=6+R01()*3;puff(50+R01()*260,MID+(R01()-.5)*170)}for(const q of G.clouds){q.t+=dt;q.x+=q.v*dt;if(q.x<20||q.x>340)q.v*=-1,q.x=clamp(q.x,20,340)}G.clouds=G.clouds.filter(q=>q.t<q.d)}
   if(a==5&&G.mode!='demo'){G.fireT-=dt;if(G.fireT<0){const s=G.mode=='vs'?(G.fs=-(G.fs||1)):1,p=s>0?G.me:G.op;G.fireT=(G.mode=='vs'?2.6:4.6)/LV[G.level].sp;G.fire.push({x:p.x,y:G.mode=='vs'?MID:T+10,side:s,wait:.8})}}
-  for(const f of G.fire){if(f.wait>0){f.wait-=dt;if(f.wait<=0)emit('fire');continue}f.y+=f.side*250*LV[G.level].sp*dt;const p=f.side>0?G.me:G.op;if(!f.dead&&Math.abs(f.y-p.y)<16&&Math.abs(f.x-p.x)<p.w/2+9){f.dead=1;p.stun=.35;p.small=2.4;G.shake=9;mood(p,'sad',1);burst(f.x,f.y,['#ff8a24','#ffe45c'],20,240,6);emit('zap');pop(p.x,p.y-p.side*34,'OUCH!','#ff8a24')}if(f.y>B+20||f.y<T-20)f.dead=1}G.fire=G.fire.filter(f=>!f.dead);
+  for(const f of G.fire){if(f.wait>0){f.wait-=dt;if(f.wait<=0)emit('fire');continue}f.y+=f.side*250*LV[G.level].sp*dt;const p=f.side>0?G.me:G.op;if(!f.dead&&Math.abs(f.y-p.y)<16&&Math.abs(f.x-p.x)<p.w/2+9){f.dead=1;p.stun=.35;p.small=2.4;G.shake=9;mood(p,'sad',1);burst(f.x,f.y,['#ff8a24','#ffe45c'],20,240,6);emit('zap');pop(p.x,p.y-p.side*34,'OUCH!','#ff8a24',20,p.side<0)}if(f.y>B+20||f.y<T-20)f.dead=1}G.fire=G.fire.filter(f=>!f.dead);
   if(a==6&&G.mode!='demo'){G.darkT-=dt;if(G.darkT<0){G.darkOn=!G.darkOn;G.darkT=G.darkOn?6:12;if(G.darkOn)say('LIGHTS OUT!','',.9)}G.dark+=((G.darkOn?1:0)-G.dark)*Math.min(1,dt*5)}
   if(G.mode!='demo'){G.nextPick-=dt;if(G.nextPick<0){G.nextPick=(a==6?6:9)+R01()*4;if(G.picks.length<2)wakePick()}for(const q of G.picks)q.t+=dt;G.picks=G.picks.filter(q=>!q.got&&q.t<10)}
   if(G.mode=='run'){G.starT-=dt;if(G.starT<0){G.starT=3.5;if(G.stars.length<3)G.stars.push({x:40+R01()*280,y:T+60+R01()*170})}G.stars=G.stars.filter(q=>!q.got)}

@@ -39,7 +39,7 @@ function EGHost(L){const{$,el,Store,cam,scene,isles,still,blip}=L,N=HOST.name,J=
  const ASK=[['What should I do next?',()=>`${goal()} ${tip()}`],
   ['How do stars work?',()=>`Every game you play pays 1 to 5 stars. You get a bonus star for a new best, for beating ${other()}'s best, and for your first game of the day. Every star is a brick on your island!`],
   ['What is Legend Island?',()=>`It's the island with the castle, and you and ${other()} build it together. ${open('quest')?'The castle is open':`The castle opens at ${U.quest} stars`}, ${open('wild')?'the wildlings are out':`the wildlings at ${U.wild}`}, and ${open('rocket')?'Brickship is ready to fly!':`at ${U.rocket}... I promised not to say.`}`],
-  ['Show me around',()=>{tour();return null}]];
+  ['Show me around',()=>{tour();return null}],['Watch the big battle',()=>{close();EGBattle.play('full');return null},'wide2']];
  const TOUR=()=>{const me=Store.me,o=Store.rivalOf(me);return[
   [me,`Hey ${PEOPLE[me].name}! I'm ${N}. I'm the host around here. Welcome to E Games!`],
   [me,'This island is yours. Every building is a game. Tap one to play it.'],
@@ -54,7 +54,7 @@ function EGHost(L){const{$,el,Store,cam,scene,isles,still,blip}=L,N=HOST.name,J=
  function speak(text,btns,mode){L.closeCard();home();talk=mode;T.hidden=false;B.classList.add('out');for(const q of['#nav','#goal'])$(q).hidden=true;T.querySelector('p').textContent=text;const R=T.querySelector('.ask');R.className='ask '+mode;R.replaceChildren(...btns.map(([t,f,c])=>{const b=el('button',c||'',t);b.onclick=f;return b}));chatter=Math.min(3.2,text.length*.032);yap()}
  const yap=()=>[0,90,200,290].forEach((d,i)=>setTimeout(()=>blip(150+Math.random()*90,130+Math.random()*60,.08,.05),d));
  function close(){if(!talk)return;talk=null;T.hidden=true;ring();B.classList.remove('out');if($('#pick').hidden&&$('#party').hidden)for(const q of['#nav','#goal'])$(q).hidden=false;idle=0}
- function menu(t){ring();speak(t||here(),[...ASK.map(([q,a])=>[q,()=>{const s=a();if(s)menu(s)}]),...(Store.test?[['Back to test mode',testMenu,'dim wide']]:window.EG_GUEST?[]:[[`I'm ${N}, let me in`,code,'dim wide']])],'menu')}
+ function menu(t){ring();speak(t||here(),[...ASK.map(([q,a,c])=>[q,()=>{const s=a();if(s)menu(s)},c]),...(Store.test?[['Back to test mode',testMenu,'dim wide']]:window.EG_GUEST?[]:[[`I'm ${N}, let me in`,code,'dim wide']])],'menu')}
  // ----- his own way in: a code opens test mode
  function testMenu(){ring();const o=Store.rivalOf(Store.me);speak("Test mode is on. Every game is open, and nothing you do here changes E's or Nate Daddy's stars, scores or saves.",[[`Play as ${PEOPLE[o].name}`,()=>{Store.setMe(o);L.turn(o);testMenu()}],['Start my test saves over',()=>{Store.testClear();close();L.toast('Test saves cleared. ','Fresh start!')}],['Ask for help',()=>menu()],['Leave test mode',()=>{close();L.test(false)},'go']],'menu')}
  const K=$('#code');let typed='',tries=0;

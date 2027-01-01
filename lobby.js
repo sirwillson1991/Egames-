@@ -82,11 +82,11 @@ const J=Store.J;const full=()=>({e:CONFIG.ownFull,nate:CONFIG.ownFull});let seen
 function bricks(fly){const e=Store.player('e').stars,n=Store.player('nate').stars,t=Store.team(),U=CONFIG.unlock;let a=0;for(const[id,s]of[['e',e],['nate',n]]){const b=isles[id].bw;a+=b.set('own',s/CONFIG.ownFull,fly)}for(const g in LEGENDS)a+=isles.pad.bw.set(g,t/U[g],fly);shadow=1;return a}
 function refresh(){const p=Store.me&&Store.player(Store.me);drawBoard();if(p){face($('#who canvas'),Store.me);$('#wname').textContent=PEOPLE[Store.me].name;$('#wstars').textContent='★ '+p.stars}
  const t=Store.team(),nx=['quest','wild','rocket'].find(g=>t<CONFIG.unlock[g]),B=$('#goal');if(nx){B.querySelector('b').textContent=nx=='rocket'?'The secret rocket':GAMES[nx].short+' opens next';B.querySelector('span').textContent=`${t} of ${CONFIG.unlock[nx]} ★`;B.querySelector('.bar i').style.width=t/CONFIG.unlock[nx]*100+'%'}else{B.querySelector('b').textContent='Everything is open';B.querySelector('span').textContent=t+' ★';B.querySelector('.bar i').style.width='100%'}
- $('#test').hidden=!Store.test||!$('#pick').hidden;title();setPins();if($('#play').hidden)ships?.load();if(ready&&$('#play').hidden&&$('#pick').hidden)grow()}
+ $('#test').hidden=!Store.test||!$('#pick').hidden;title();setPins();if($('#play').hidden)ships?.load();EGBattle.look();if(ready&&!EGBattle.on&&$('#play').hidden&&$('#pick').hidden)grow()}
 let titled='';function title(){const id=idAt(target),t=id=='land'?['Brickland','Build it together']:id=='pad'?['Legend Island','Built with both your stars']:[PEOPLE[id].island,Store.player(id).stars+' stars'+(id==Store.me?'':' so far')];if(titled==t.join())return;titled=t.join();$('#isle h1').textContent=t[0];$('#isle p').textContent=t[1]}
 function grow(){const e=Store.player('e').stars,n=Store.player('nate').stars,de=e-seen.e,dn=n-seen.nate;if(de||dn){if(bricks(!still)>0&&!still){}const o=Store.rivalOf(Store.me),d=o=='e'?de:dn;if(d>0)toast(`${PEOPLE[o].name} earned `,`${d} star${d>1?'s':''}`,' since you last looked');seen={e,nate:n};if(!Store.test)J.set('eg-seen',seen)}
  if(Store.test)return;
- const g=['quest','wild','rocket'].find(g=>!party[g]&&Store.team()>=CONFIG.unlock[g]);if(g&&$('#party').hidden){party[g]=1;setTimeout(()=>{if(!$('#play').hidden||!$('#pick').hidden){delete party[g];return}/* a game was opened meanwhile: celebrate on the way back */J.set('eg-party',party);unlock(g)},still?0:1800)}}
+ const g=['quest','wild','rocket'].find(g=>!party[g]&&Store.team()>=CONFIG.unlock[g]);if(g&&$('#party').hidden){party[g]=1;setTimeout(()=>{if(!$('#play').hidden||!$('#pick').hidden||EGBattle.on){delete party[g];return}/* a game was opened meanwhile: celebrate on the way back */J.set('eg-party',party);unlock(g)},still?0:1800)}}
 function unlock(g){closeCard();host.close();target=near('pad');$('#nav').hidden=$('#goal').hidden=true;const P=$('#party');P.hidden=false;P.querySelector('small').textContent=g=='rocket'?'You built the whole rocket! Its name is...':'You and '+PEOPLE[Store.rivalOf(Store.me)].name+' did it together!';P.querySelector('h2').textContent=g=='rocket'?GAMES[g].name+'!':GAMES[g].name+' is open!';const b=P.querySelector('button');b.textContent=CONFIG.ready[g]?'Play it now':'Awesome';b.onclick=()=>{P.hidden=true;$('#nav').hidden=$('#goal').hidden=false;if(CONFIG.ready[g])play(g)};confetti=160;[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>blip(f,f,.22,.09),i*120))}
 const near=id=>{const i=ORDER.indexOf(id);let b=Math.round(target);for(const k of[0,1,-1,2])if(mod(b+k,NI)==i)return b+k;return i};
 // ---------- cards, scores, player picker
@@ -106,7 +106,7 @@ function openScores(){closeCard();host.close();const S=$('#scores'),I=S.querySel
 $('#board').onclick=openScores;$('#goal').onclick=()=>{closeCard();target=near('pad');blip(300,520,.12)};$('#scores .x').onclick=()=>$('#scores').hidden=true;
 for(const id of['e','nate']){const b=el('button'),c=el('canvas');c.width=c.height=380;face(c,id);b.style.background=PEOPLE[id].color;b.append(c,PEOPLE[id].name);b.onclick=()=>{Store.setMe(id);target=near(id);enter()};$('.pp').append(b)}
 $('#who').onclick=()=>{closeCard();host.close();$('#pick').hidden=false;for(const q of['#top','#nav','#goal'])$(q).hidden=true};
-function enter(){$('#pick').hidden=true;for(const q of['#top','#nav','#goal'])$(q).hidden=false;blip(523,1047,.2);refresh()}
+function enter(){$('#pick').hidden=true;for(const q of['#top','#nav','#goal'])$(q).hidden=false;if(!EGBattle.arrive(Store.me,refresh))blip(523,1047,.2);refresh()}
 function toast(a,b,c=''){const d=el('div','',a);if(b)d.append(el('b','',b),c);$('#toast').append(d);setTimeout(()=>d.remove(),3600)}Store.note=m=>toast(m);
 // ---------- sound
 let ac;function blip(f,to=f,d=.1,v=.05){try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state=='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v*2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}catch{}}
@@ -124,7 +124,7 @@ addEventListener('message',async e=>{const m=e.data;if(!m||m.eg!==1||e.source!==
  else if(m.type=='save'||m.type=='share')ans(await Store.put(m.type+'s',g,m.data))});
 // ---------- frame loop
 let last=0,slow=0,frames=0,shadow=1,confetti=0;const conf=[];{const cols=['#e2303a','#ffc62e','#43b649','#2f8ff0','#ff8f1f'];for(let i=0;i<70;i++){const b=new THREE.Mesh(GEO.box,glowM(cols[i%5]));b.visible=false;scene.add(b);conf.push({b})}}
-function loop(ms){if(!$('#play').hidden)return;requestAnimationFrame(loop);const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;const t=still?1:ms/1000;
+function loop(ms){if(!$('#play').hidden)return;requestAnimationFrame(loop);if(EGBattle.cover){last=ms;return}const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;const t=still?1:ms/1000;
  frames++;if(frames>40&&dt>.032)slow++;if(frames%120==0){if(slow>70&&quality>1){quality=Math.max(1,quality-.5);size()}slow=0}
  const d=target-cur;cur+=still?d:d*Math.min(1,dt*(drag?16:6.5));if(Math.abs(d)>.002)shadow=1;const id=idAt(target);if(id!=at){at=id;setPins();title();if(id=='land')mini()}
  ring.rotation.y=-cur*STEP;dome.rotation.y=ring.rotation.y*.2;
@@ -136,7 +136,7 @@ function loop(ms){if(!$('#play').hidden)return;requestAnimationFrame(loop);const
  scene.updateMatrixWorld();cam.updateMatrixWorld();host.frame(dt,t);town.frame(dt);ships.frame(dt,t);placePins();R.render(scene,cam)}
 // ---------- the host
 const shared={$,el,Store,cam,scene,isles,still,blip,toast,closeCard,turn:id=>{target=near(id)},at:()=>idAt(target),moved:id=>idAt(target)!=id||Math.abs(cur-target)>.3,party:n=>{confetti=n},
- free:()=>!!Store.me&&ready&&!drag&&['#card','#scores','#pick','#party','#play'].every(q=>$(q).hidden)&&!host.talking};
+ free:()=>!!Store.me&&ready&&!drag&&!EGBattle.on&&['#card','#scores','#pick','#party','#play'].every(q=>$(q).hidden)&&!host.talking};
 town=EGTown(shared);ships=EGShips(shared);shared.test=test;host=EGHost(shared);
 // ---------- test mode: everything is open and nothing is kept for E or Nate Daddy
 function test(on){closeCard();host.close();if(on){seen=full();Store.testOn();bricks(false);refresh();confetti=70}else{Store.testOff();try{location.reload()}catch{}}}
@@ -146,5 +146,7 @@ $('#test').onclick=()=>host.testMenu();
 $("#pick").hidden=false;if(Store.me){target=cur=near(Store.me);$('#pick').hidden=true;for(const q of['#top','#nav','#goal'])$(q).hidden=false}
 Store.on=refresh;refresh();document.fonts?.load('40px "Lilita One"').then(()=>{drawBoard();pinFor='';setPins()});
 requestAnimationFrame(loop);Store.start().then(()=>{mini(1);setTimeout(()=>{ready=1;refresh()},900)});
+// the opening battle: the whole movie on a player's first visit, a quick VS after that. Add #battle to the address to watch it any time
+if(location.hash=='#battle')EGBattle.play('full',refresh);else if(Store.me)EGBattle.arrive(Store.me,refresh);
 setMini(null,null);window.EGL={mini,host,ships,town,isles,play,Store,go,R,set:(p,z)=>{pitch=p;zoom=z},info:()=>({W,H,quality,dist,tris:R.info.render.triangles,calls:R.info.render.calls})};
 }

@@ -1,6 +1,6 @@
 // Everything you might want to tune is here.
 const CONFIG={
- unlock:{quest:50,wild:150,rocket:200},   // stars E and Nate earn together
+ unlock:{quest:50,wild:100,rocket:200},   // stars E and Nate earn together
  ownFull:300,                             // stars for one person's island to be fully built
  bonus:{newBest:1,beatRival:1,firstToday:1},
  // turn a game on once its folder is in games/<id>/

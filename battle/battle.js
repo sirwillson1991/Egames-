@@ -1,5 +1,5 @@
-// The opening battle: E against Nate Daddy, a movie drawn live in code. It plays in full the first time each player signs in
-// on a phone, then as a two second VS flash each time the arcade is opened. Nobody wins: the real stars settle it.
+// The opening battle: E against Nate Daddy, a movie drawn live in code. It plays in full each time somebody signs in
+// or opens the arcade, with a Skip button. Phones set to reduce motion get a two second VS card instead. Nobody wins: the real stars settle it.
 // Every picture depends only on the time t, so a scene can be looked at or retimed without playing the whole thing.
 const EGBattle=(()=>{
 const{TAU,lerp,clamp,al,art,wipe,face,fighter,bust,ball,paddle,glow,ray,cloud,tint,rider,cartSp,troll,breed,drawDragon}=BattleArt;
@@ -201,7 +201,6 @@ function draw(t,mode,leave=0){T=t;g.setTransform(1,0,0,1,0,0);if(mode=='quick'||
   g.setTransform(1,0,0,1,0,0);if(mode!='quick'&&t<CUT.vs||mode=='wait'){const G=art('vig',64,64,1,c=>{const q=c.createRadialGradient(32,32,18,32,32,46);q.addColorStop(0,'#0000');q.addColorStop(1,'#05031aa0');c.fillStyle=q;c.fillRect(0,0,64,64)});g.globalAlpha=t>CUT.fall&&t<CUT.pass?.4:1;g.drawImage(G,0,0,cv.width,cv.height);g.globalAlpha=1}}
 // ---------- playing it
 let on=0,mode='',ready=0,box,skip,snd,t=0,last=0,leaveAt=0,leaving=0,done,slow=0,n=0,raf;
-const J={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function build(){if(box)return;box=document.createElement('section');box.id='battle';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','The big battle: E against Nate Daddy');cv=document.createElement('canvas');g=cv.getContext('2d');skip=document.createElement('button');skip.textContent='Skip';box.append(cv,skip);document.body.append(box);
   skip.onclick=e=>{e.stopPropagation();leave()};box.addEventListener('pointerup',e=>{if(e.target!=skip)tap()});addEventListener('keydown',e=>{if(!on)return;if(e.key=='Escape')leave();else if(e.key==' '||e.key=='Enter'){e.preventDefault();if(document.activeElement==skip&&mode!='vs')leave();else tap()}});addEventListener('resize',()=>on&&size());document.addEventListener('visibilitychange',()=>on&&snd&&snd.pause(document.hidden))}
@@ -219,6 +218,6 @@ function play(m,then){build();if(on)return;done=then;mode=m=='quick'?'quick':'wa
   const go=()=>{if(on){last=performance.now();raf=requestAnimationFrame(tick)}};Promise.race([document.fonts?document.fonts.load('40px "Lilita One"'):0,new Promise(f=>setTimeout(f,m=='quick'?250:1200))]).then(go,go)}
 function look(){const p=id=>Store.player(id).stars;V={e:p('e'),nate:p('nate'),show:!window.EG_GUEST}}
 // called each time somebody arrives on the islands. true = a show is starting, so everything else waits
-function arrive(id,then){if(on||Store.test)return false;const who=window.EG_GUEST?'chuck':id,seen=J.get(KEY,{});let now='';try{now=sessionStorage.getItem(KEY)}catch{}if(now==who||now=='off')return false;try{sessionStorage.setItem(KEY,who)}catch{}
-  const first=!seen[who];if(calm()&&!first)return false;seen[who]=1;J.set(KEY,seen);play(first&&!calm()?'full':'quick',then);return true}
+function arrive(id,then){if(on||Store.test)return false;const who=window.EG_GUEST?'chuck':id;let now='';try{now=sessionStorage.getItem(KEY)}catch{}if(now==who||now=='off')return false;try{sessionStorage.setItem(KEY,who)}catch{}
+  play(calm()?'quick':'full',then);return true}
 return{draw,play,arrive,look,get on(){return !!on},get cover(){return on==1&&(mode!='quick'||t>.35)},CUT,size:c=>{if(c){cv=c;g=c.getContext('2d')}size()},set V(v){V=v}}})();

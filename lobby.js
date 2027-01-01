@@ -146,7 +146,7 @@ $('#test').onclick=()=>host.testMenu();
 $("#pick").hidden=false;if(Store.me){target=cur=near(Store.me);$('#pick').hidden=true;for(const q of['#top','#nav','#goal'])$(q).hidden=false}
 Store.on=refresh;refresh();document.fonts?.load('40px "Lilita One"').then(()=>{drawBoard();pinFor='';setPins()});
 requestAnimationFrame(loop);Store.start().then(()=>{mini(1);setTimeout(()=>{ready=1;refresh()},900)});
-// the opening battle: the whole movie on a player's first visit, a quick VS after that. Add #battle to the address to watch it any time
+// the opening battle: the whole movie at every sign-in and every new opening, never on the way back from a game. Add #battle to the address to watch it any time
 if(location.hash=='#battle')EGBattle.play('full',refresh);else if(Store.me)EGBattle.arrive(Store.me,refresh);
 setMini(null,null);window.EGL={mini,host,ships,town,isles,play,Store,go,R,set:(p,z)=>{pitch=p;zoom=z},info:()=>({W,H,quality,dist,tris:R.info.render.triangles,calls:R.info.render.calls})};
 }

@@ -54,7 +54,7 @@ function EGHost(L){const{$,el,Store,cam,scene,isles,still,blip}=L,N=HOST.name,J=
  function speak(text,btns,mode){L.closeCard();home();talk=mode;T.hidden=false;B.classList.add('out');for(const q of['#nav','#goal'])$(q).hidden=true;T.querySelector('p').textContent=text;const R=T.querySelector('.ask');R.className='ask '+mode;R.replaceChildren(...btns.map(([t,f,c])=>{const b=el('button',c||'',t);b.onclick=f;return b}));chatter=Math.min(3.2,text.length*.032);yap()}
  const yap=()=>[0,90,200,290].forEach((d,i)=>setTimeout(()=>blip(150+Math.random()*90,130+Math.random()*60,.08,.05),d));
  function close(){if(!talk)return;talk=null;T.hidden=true;ring();B.classList.remove('out');if($('#pick').hidden&&$('#party').hidden)for(const q of['#nav','#goal'])$(q).hidden=false;idle=0}
- function menu(t){ring();speak(t||here(),[...ASK.map(([q,a])=>[q,()=>{const s=a();if(s)menu(s)}]),Store.test?['Back to test mode',testMenu,'dim wide']:[`I'm ${N}, let me in`,code,'dim wide']],'menu')}
+ function menu(t){ring();speak(t||here(),[...ASK.map(([q,a])=>[q,()=>{const s=a();if(s)menu(s)}]),...(Store.test?[['Back to test mode',testMenu,'dim wide']]:window.EG_GUEST?[]:[[`I'm ${N}, let me in`,code,'dim wide']])],'menu')}
  // ----- his own way in: a code opens test mode
  function testMenu(){ring();const o=Store.rivalOf(Store.me);speak("Test mode is on. Every game is open, and nothing you do here changes E's or Nate Daddy's stars, scores or saves.",[[`Play as ${PEOPLE[o].name}`,()=>{Store.setMe(o);L.turn(o);testMenu()}],['Start my test saves over',()=>{Store.testClear();close();L.toast('Test saves cleared. ','Fresh start!')}],['Ask for help',()=>menu()],['Leave test mode',()=>{close();L.test(false)},'go']],'menu')}
  const K=$('#code');let typed='',tries=0;

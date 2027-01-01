@@ -8,7 +8,7 @@ const CONFIG={
 };
 const PEOPLE={e:{name:'E',who:'hero',color:'#e2303a',island:"E's Island"},nate:{name:'Nate Daddy',who:'nate',color:'#2f8f5a',island:"Nate Daddy's Island"}};
 // the floating host: change his name here. salt and key check the code for his test mode (PBKDF2, 600,000 rounds)
-const HOST={name:'Chuck',salt:'140e203c101b78f9fa90d1e03516e5e7',key:'88e332a7481e9c33a49a2b87cd2a34d52586c2b23660b722d3803b3ce9c3bbd6'};
+const HOST={name:'Chuck',salt:'290f220b4fa3f80785b8da3d',key:'6fdd55bb4f45839b177fd7ae619fb0d58890df4e22e2ce443e6baaa730b92067'};
 const GAMES={
  pong:{name:'Thunder Paddle',pin:'Thunder Paddle',line:'Epic pong. Rally, smash and spin, then take on the bosses.'},
  mine:{name:'Goblin Mine Run',pin:'Mine Run',line:'Jump the broken track before the troll catches your cart.'},

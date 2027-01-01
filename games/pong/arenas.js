@@ -1,0 +1,44 @@
+// Arenas: who waits there, what the twist is, and the painted backdrop.
+const W=360,H=744,T=96,B=652,MID=(T+B)/2,PT=126,PB=622;
+const BEST=[
+ {id:'studs',name:'Sir Studs',place:'The Brickyard',say:'None shall pass my wall! I built it this morning.',trick:'He hides behind a brick wall. Smash the bricks, then score.',hot:'#ffcb1f',sp:['#e3262e','#8c1220']},
+ {id:'mitts',name:'Mitts',place:'Eight-Glove Stadium',say:'Eight arms. Eight gloves. Zero goals allowed.',trick:'Posts narrow both goals, and Mitts gets one super save every point.',hot:'#ffffff',sp:['#2fa84f','#0f5a2c']},
+ {id:'squawk',name:'Captain Squawk',place:'Barrel Bay',say:'Squawk! Ye be rowin\' home in tiny pieces!',trick:'The tide drags the ball sideways and barrels float through the middle.',hot:'#ffe08a',sp:['#1f8fd6','#0b3f7a']},
+ {id:'hoot',name:'Professor Hoot',place:'The Midnight Library',say:'Whooo taught you to hold a paddle?',trick:'The ball jumps between two portals, and his super makes it vanish.',hot:'#ffe45c',sp:['#6a45c9','#2a1766']},
+ {id:'zorbo',name:'Zorbo',place:'Gravity Station',say:'Your planet has adorable reflexes.',trick:'The little planet bends every shot that flies near it.',hot:'#45e0ff',sp:['#2b3a9a','#0a0d33']},
+ {id:'fang',name:'Cinderfang',place:'The Lava Court',say:'I like my challengers extra crispy.',trick:'Dodge the fireballs. One hit shrinks and stuns your paddle.',hot:'#ffb01f',sp:['#d8452a','#4a0f18']},
+ {id:'rival',name:'',place:'The Thunder Dome',say:'',trick:'First to 7, with supers, pick-ups everywhere, and lights that go out.',hot:'#ffe45c',sp:['#2a2f78','#0b0d2a']},
+ {id:'duo',name:CastKit.CAST.pixie.name+' & '+CastKit.CAST.sparky.name,place:'The Giggle Palace',say:'Hee hee hee! Two of us, one of you!',trick:'They pass the ball to each other before they smash it, and their glitter clouds hide it.',hot:'#ff9ad5',sp:['#f0569f','#7a2fb0']}];
+// tour order. New arenas go at the end of BEST so saved progress never shifts.
+const ORDER=[0,1,2,7,3,4,5,6],FINAL=6,nextOf=a=>ORDER[ORDER.indexOf(a)+1],prevOf=a=>ORDER[ORDER.indexOf(a)-1];
+const SAY={nate:'Hey bud! Loser does the dishes. I already put the soap out.',hero:'You\'re going down, old man. Hope you stretched!'};
+function paintArena(g,i,x0,x1,y0,y1){const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},C=(c,x,y,r,r2=r)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,r,r2,0,0,7);g.fill()},ring=(c,x,y,r,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
+  const out=f=>{for(let y=y0;y<y1;y+=f.h)for(let x=x0,n=0;x<x1;x+=f.w,n++)if(x<f.w*-0+0||x+f.w>W||y<T||y+f.h>B)f(x,y,n)};
+  const court=()=>{g.save();g.beginPath();g.rect(0,T,W,B-T);g.clip()};
+  if(i==0){R('#c98500',x0,y0,x1-x0,y1-y0);const cs=['#ffcb1f','#ff9a1f','#ffcb1f','#ffd84f','#f2b400'];
+    for(let y=y0,r=0;y<y1;y+=24,r++)for(let x=x0-(r%2)*24;x<x1;x+=48){const c=cs[Math.floor(rnd(x,y)*5)];R(shade(c,-.28),x,y,48,24);R(c,x,y,46.5,21);R(shade(c,.25),x,y,46.5,2.5)}
+    court();R('#2c6fe2',0,T,W,B-T);for(let y=T+12;y<B;y+=24)for(let x=12;x<W;x+=24){C('#1b55bd',x+1,y+2,7.5);C('#3f83f0',x,y,7)}g.restore()}
+  if(i==1){R('#16233f',x0,y0,x1-x0,y1-y0);for(let y=y0+6,r=0;y<y1;y+=15,r++)for(let x=x0+(r%2)*8;x<x1;x+=16){const q=rnd(x,y);C(['#ffd9bd','#b9784e','#f2c29a'][Math.floor(q*3)],x,y,4.6);C(['#e3262e','#fff','#ffcb1f','#2f9df0'][Math.floor(rnd(y,x)*4)],x,y+8,6.5,5)}
+    court();for(let n=0;n<8;n++)R(n%2?'#3aa853':'#46b85f',0,T+n*(B-T)/8,W,(B-T)/8+1);g.strokeStyle='#ffffffd0';g.lineWidth=4;g.strokeRect(6,T+2,W-12,B-T-4);for(const y of[T,B]){const d=y==T?1:-1;g.strokeRect(59,d>0?T:B-78,242,78)}ring('#ffffffd0',180,MID,56,4);C('#fff',180,MID,5);g.restore()}
+  if(i==2){for(let y=y0,r=0;y<y1;y+=22,r++){const c=r%2?'#a8703f':'#b57c48';R(c,x0,y,x1-x0,22);R(shade(c,-.35),x0,y+19.5,x1-x0,2.5);for(let x=x0+rnd(r)*90;x<x1;x+=110){R(shade(c,-.35),x,y,2.5,20);C('#5b3520',x+7,y+10,1.8)}}
+    court();const G=g.createLinearGradient(0,T,0,B);G.addColorStop(0,'#1f86d0');G.addColorStop(.5,'#38b6ea');G.addColorStop(1,'#1f86d0');g.fillStyle=G;g.fillRect(0,T,W,B-T);
+    g.strokeStyle='#bff0ff66';g.lineWidth=3;g.lineCap='round';for(let n=0;n<42;n++){const x=rnd(n)*W,y=T+rnd(n,3)*(B-T);g.beginPath();g.moveTo(x-12,y);g.quadraticCurveTo(x-6,y-7,x,y);g.quadraticCurveTo(x+6,y-7,x+12,y);g.stroke()}g.restore()}
+  if(i==3){R('#3a2113',x0,y0,x1-x0,y1-y0);const cs=['#e3424a','#2f6fe0','#3fa35a','#ffcb1f','#8260d8','#d98a4a','#e8e0cc'];for(let y=y0;y<y1;y+=48){for(let x=x0+3;x<x1;){const w=8+rnd(x,y)*9,h=26+rnd(y,x)*13,c=cs[Math.floor(rnd(x+3,y)*7)];R(c,x,y+42-h,w-1.5,h);R(shade(c,-.3),x+w-3.5,y+42-h,2,h);R('#ffe9a0',x+1,y+48-h,w-4,2);x+=w}R('#7a4a26',x0,y+42,x1-x0,6);R('#a8703f',x0,y+42,x1-x0,2)}
+    court();R('#35206f',0,T,W,B-T);R('#46308a',12,T+10,W-24,B-T-20);R('#35206f',17,T+15,W-34,B-T-30);ring('#ffe45c77',180,MID,92,3);ring('#ffe45c77',180,MID,80,2);C('#ffe45c88',180,MID,54);C('#35206f',203,MID-14,46);for(const[x,y,z]of[[196,-8,1.5],[222,14,1],[207,-38,.8]]){g.save();g.translate(x,MID+y);g.scale(z,z);g.fillStyle='#ffe45cb0';g.fill(new Path2D('M0 -11q2 9 11 11q-9 2 -11 11q-2 -9 -11 -11q9 -2 11 -11z'));g.restore()}for(let n=0;n<60;n++)C('#fff3b080',rnd(n,8)*W,T+rnd(n,2)*(B-T),.8+rnd(n)*1.4);g.restore()}
+  if(i==4){R('#0a0d2c',x0,y0,x1-x0,y1-y0);for(let n=0;n<(x1-x0)*.5;n++)C(['#fff','#9fd0ff','#ffd0f0'][n%3],x0+rnd(n)*(x1-x0),y0+rnd(n,5)*(y1-y0),.6+rnd(n,9)*1.3);
+    court();R('#161c55',0,T,W,B-T);g.strokeStyle='#3b49a8';g.lineWidth=1.5;for(let x=0;x<=W;x+=40){g.beginPath();g.moveTo(x,T);g.lineTo(x,B);g.stroke()}for(let y=MID%40;y<B;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}for(let n=0;n<70;n++)C('#cfe4ff',rnd(n,1)*W,T+rnd(n,4)*(B-T),.7+rnd(n)*1.2);for(const r of[60,88,118])ring('#45e0ff33',180,MID,r,2);g.restore()}
+  if(i==5){R('#e8501f',x0,y0,x1-x0,y1-y0);for(let n=0;n<(x1-x0)*(y1-y0)/2300;n++){const x=x0+rnd(n)*(x1-x0),y=y0+rnd(n,5)*(y1-y0),r=8+rnd(n,2)*22;C('#ff8a24',x,y,r*1.3,r*.7);C('#ffc64a',x-2,y-1,r*.8,r*.35)}
+    court();R('#3b2230',0,T,W,B-T);for(let n=0;n<90;n++){const x=rnd(n)*W,y=T+rnd(n,3)*(B-T);C(n%2?'#462a3a':'#331c29',x,y,20+rnd(n,6)*22,12+rnd(n,7)*12)}
+    g.lineCap=g.lineJoin='round';for(const[w,c]of[[7,'#8c2a1c'],[3.5,'#ff7a2a'],[1.4,'#ffd060']]){g.strokeStyle=c;g.lineWidth=w;for(let n=0;n<7;n++){let x=n%2?0:W,y=T+40+n*78;g.beginPath();g.moveTo(x,y);for(let q=0;q<5;q++){x+=(n%2?1:-1)*(12+rnd(n,q)*18);y+=(rnd(q,n)-.5)*44;g.lineTo(x,y)}g.stroke()}}g.restore()}
+  if(i==6){R('#0d1030',x0,y0,x1-x0,y1-y0);for(let y=y0+6,r=0;y<y1;y+=17,r++)for(let x=x0+(r%2)*9;x<x1;x+=18){C('#1b2054',x,y,6);C('#1b2054',x,y+9,8.5,6);if(rnd(x,y)>.9)C('#ffe9a0',x+4,y-3,1.8)}
+    court();R('#20276e',0,T,W,B-T);for(let n=0;n<12;n++){g.fillStyle=n%2?'#283084':'#20276e';g.beginPath();g.moveTo(180,MID);g.arc(180,MID,420,n*.5236,(n+1)*.5236);g.fill()}C('#161b52',180,MID,84);ring('#ffe45c',180,MID,84,4);g.save();g.translate(180-62,MID-70);g.scale(1.4,1.4);g.globalAlpha=.55;Kit(g,2).p('M56 6l-38 50h24l-8 40l44 -56h-28z','#ffcb1f',4);g.restore();g.restore()}
+  if(i==7){const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,'#8fd3ff');q.addColorStop(.5,'#e3b6ff');q.addColorStop(1,'#ff9fce');g.fillStyle=q;g.fillRect(x0,y0,x1-x0,y1-y0);
+    for(let n=0;n<(x1-x0)/17;n++){const x=x0+rnd(n,2)*(x1-x0),y=y0+rnd(n,3)*(y1-y0),r=13+rnd(n)*15;for(const[a,b,c]of[[0,0,1],[-1.1,.25,.7],[1.1,.2,.75],[.4,-.5,.75]])C('#ffffffd8',x+a*r,y+b*r,c*r,c*r*.8)}
+    court();R('#c77be8',0,T,W,B-T);for(let y=T,n=0;y<B;y+=B-T>0?69.5:9,n++)for(let x=0,m=0;x<W;x+=72,m++){const c=(n+m)%2?'#f29ad6':'#c995f2';const k=g.createRadialGradient(x+30,y+26,4,x+36,y+35,56);k.addColorStop(0,shade(c,.35));k.addColorStop(.6,c);k.addColorStop(1,shade(c,-.22));g.fillStyle=k;g.beginPath();g.roundRect(x+1.5,y+1.5,69,66.5,17);g.fill();g.strokeStyle='#ffffff55';g.lineWidth=2.5;g.beginPath();g.arc(x+22,y+21,11,3.3,4.6);g.stroke()}
+    for(const[n,c]of['#ff5f7e','#ffb14a','#ffe45c','#6fdc8c','#5cc4ff'].entries()){g.strokeStyle=c;g.lineWidth=10;g.beginPath();g.arc(180,MID+38,104-n*10,Math.PI,0);g.stroke()}for(const x of[91,269])for(const[a,b,r]of[[-17,0,15],[0,-7,19],[18,1,15]])C('#fff',x+a,MID+40+b,r);g.restore()}
+  // rails, goal lines and the classic dashed centre line
+  const col=BEST[i].hot;for(const x of[-9,W]){R(INK,x-2,T-4,13,B-T+8);R(shade(col,-.12),x,T,9,B-T);R('#ffffff66',x+1.5,T,2.5,B-T)}
+  for(let x=0;x<W;x+=12)for(const y of[T-7,B]){R((x/12)%2?'#fff':INK,x,y,12,7)}
+  if(i!=1)for(let x=7;x<W;x+=24)R('#ffffff99',x,MID-2.5,13,5)}
+const bgCache={};
+function backdrop(i,s,ox,oy,pw,ph){const key=[i,s,pw,ph].join();if(bgCache.key!=key){const c=document.createElement('canvas');c.width=pw;c.height=ph;const g=c.getContext('2d');g.setTransform(s,0,0,s,ox,oy);paintArena(g,i,-ox/s-50,(pw-ox)/s+50,-oy/s-50,(ph-oy)/s+50);paintLight(g,i,-ox/s-2,(pw-ox)/s+2,-oy/s-2,(ph-oy)/s+2);bgCache.key=key;bgCache.c=c}return bgCache.c}

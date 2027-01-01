@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Dragon Dash</title>
+<meta name="claude:search" content="Dragon Dash is a one-tap flying game. Tap to flap a dragon through castle towers, collect fire gems, then dash in a blaze of fire that smashes towers to bricks. Cartoon handheld look with two stacked screens, six sky realms, six dragons to unlock and a boss dragon. Similar in feel to classic tap-to-fly arcade games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="style.css?v=de21a460"></head><body>
+<main id="ds"><section id="up"><canvas id="top" aria-label="Dragon Dash game screen"></canvas>
+ <div class="bar"><button id="back" class="ic" aria-label="Back to the arcade"><svg viewBox="0 0 24 24"><path d="M15 4L7 12l8 8"/></svg></button><span></span>
+ <button id="snd" class="ic" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.500 8.500q3 3.500 0 7M19 6q5 6 0 12"/></svg></button>
+ <button id="pau" class="ic" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+ <div id="paused" hidden><h2>Paused</h2><button id="go" class="big">Keep flying</button><button id="quit" class="alt">End this flight</button></div>
+ <div id="modes" role="radiogroup" aria-label="Difficulty"></div></section>
+<i id="hinge" aria-hidden="true"></i>
+<section id="low"><canvas id="bot" aria-hidden="true"></canvas>
+ <div id="menu" class="pane"><div class="who"><canvas id="keep" width="120" height="120"></canvas><b id="dn"></b><span id="dd"></span><button id="sw" hidden></button></div><div id="pick" role="radiogroup" aria-label="Choose a dragon"></div><button id="fly" class="big">Fly!</button></div>
+ <div id="res" class="pane" hidden><div id="earn"></div><ul id="bon"></ul><div class="row"><button id="home" class="alt">Dragons</button><button id="again" class="big">Fly again</button></div></div></section></main>
+<script>window.EG_GAME='dash'</script><script src="egames.js?v=472e9198"></script><script src="kit.js?v=3339ad23"></script><script src="cast.js?v=a1252771"></script><script src="dragon.js?v=630a268f"></script><script src="realms.js?v=2ed4aedb"></script><script src="sound.js?v=9778655a"></script><script src="game.js?v=d553fe7d"></script><script src="scene.js?v=75a8a726"></script><script src="folks.js?v=ef3d0236"></script><script src="ui.js?v=a7353166"></script></body></html>

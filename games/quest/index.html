@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Quest for the Ember Crown</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="claude:search" content="Quest for the Ember Crown, an adventure game for E Games: four temples, a fire sword, and races between E and Nate Daddy.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@700;800&display=swap">
+<style>
+:root{--ink:#25102f;--plum:#3a1846;--red:#e8402c;--gold:#ffc933;--cream:#fff3cf;--teal:#35b0a0;color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#1a0c22;color:var(--cream);font:500 17px/1.35 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+h1,h2,h3,.t,button{font-family:"Grenze Gotisch",Georgia,serif;font-weight:800;line-height:1.05}
+button{font-size:20px;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:14px;padding:9px 16px;min-height:46px;box-shadow:inset 0 2px 0 #ffffff90,0 4px 0 #0008;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffffff60,0 1px 0 #0008}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button[disabled]{opacity:.45}
+button.q{background:#5a3468;color:var(--cream);box-shadow:inset 0 2px 0 #ffffff30,0 4px 0 #0008}
+canvas{display:block}
+#app{position:fixed;inset:0;display:grid;background:linear-gradient(#f0543c,#d83424 60%,#b02822);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#top{grid-area:top;position:relative;background:var(--ink);border:3px solid var(--ink);border-radius:8px;overflow:hidden;justify-self:center;width:var(--w);height:var(--h)}
+#cv{width:100%;height:100%}
+#hud{grid-area:hud;display:flex;align-items:center;gap:10px;padding:0 10px;background:#8e1c22;border-block:3px solid var(--ink);font:800 19px "Grenze Gotisch",serif;overflow:hidden}
+#hearts{flex:1;display:flex;flex-wrap:wrap;gap:1px;min-width:0}#hearts svg{width:20px;height:18px}
+.n{display:flex;align-items:center;gap:3px;white-space:nowrap}.n canvas{width:22px;height:22px}
+#timer{color:var(--gold);font-variant-numeric:tabular-nums}
+#sub{grid-area:sub;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px;min-height:0}
+#mini{position:relative;border:3px solid var(--ink);border-radius:8px;overflow:hidden;background:#1c7f9c;min-height:0;cursor:pointer}#mc{position:absolute;inset:0;width:100%;height:100%}
+#goal{position:absolute;left:0;right:0;bottom:0;background:#25102fd8;padding:4px 8px;font-weight:700;font-size:15px;line-height:1.2}
+#tools{display:grid;grid-template-columns:52px 52px;grid-auto-rows:52px;gap:6px;align-content:center}
+#tools button{padding:0;min-height:0;border-radius:12px;display:grid;place-items:center;font-size:15px;background:#6a2430;color:var(--cream);box-shadow:inset 0 2px 0 #ffffff25,0 3px 0 #0006}#tools canvas{width:42px;height:42px}
+#tools .on{background:var(--gold)}#tools .no{opacity:.35}#tools #hintB{background:#3f6ac0}#tools #menuB{background:#5a3468}
+#ctl{grid-area:ctl;display:flex;justify-content:space-between;align-items:center;padding:0 16px 8px;gap:12px}
+#pad{width:var(--p);height:var(--p);position:relative;touch-action:none;border-radius:50%;background:#a8241f;box-shadow:inset 0 4px 10px #0006;flex:none;grid-area:pad}
+#pad i{position:absolute;background:#33203f;border-radius:10px;box-shadow:0 4px 0 #1a0c22}#pad i:first-child{inset:7% 33%}#pad i:nth-child(2){inset:33% 7%}#pad i:nth-child(3){inset:34%;box-shadow:none}#pad b{position:absolute;inset:39%;border-radius:50%;background:#170a1e}
+#ab{position:relative;width:calc(var(--p)*1.08);height:var(--p);flex:none;touch-action:none;grid-area:ab}
+#ab button{position:absolute;border-radius:50%;padding:0;touch-action:none;width:44%;height:47.5%;min-height:0;font-size:27px}
+#ab [data-k=a]{right:0;top:30%}#ab [data-k=b]{right:45%;bottom:0;background:var(--cream)}#ab [data-k=c]{right:42%;top:0;background:#6ad0c0;display:grid;place-items:center}#ab canvas{width:74%;height:74%}
+#ab .dn{transform:translateY(3px) scale(.96);filter:brightness(1.15)}
+.tall{grid-template:"top" auto "hud" 40px "sub" minmax(0,1fr) "ctl" auto/100%}
+.wide{grid-template:"mini hud tools" 40px "mini top tools" minmax(0,1fr) "pad top ab" auto "pad top ab" 10px/var(--s) minmax(0,1fr) var(--s);gap:0 8px;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+.wide #sub,.wide #ctl{display:contents}.wide #mini{grid-area:mini;margin:8px 0}.wide #tools{grid-area:tools;align-content:start;justify-content:center;margin-top:8px}.wide #hud{border:3px solid var(--ink);border-top:0;border-radius:0 0 10px 10px}.wide #pad,.wide #ab{align-self:end;justify-self:center;margin-bottom:8px}.wide #top{align-self:center}
+#dlg{position:absolute;left:6px;right:6px;bottom:6px;min-height:33%;background:linear-gradient(#3a1846f4,#25102ff8);border:3px solid var(--gold);border-radius:12px;padding:9px 12px 12px 92px;cursor:pointer;color:#fff;font-size:clamp(16px,2.6vmin,21px);font-weight:700;line-height:1.24}
+#dlg.up{bottom:auto;top:6px}#dlg canvas{position:absolute;left:6px;bottom:4px;width:82px;height:82px}#dlg b{display:block;font:800 1.05em "Grenze Gotisch",serif;color:var(--gold)}#dlg.nop{padding-left:12px}#dlg::after{content:"";position:absolute;right:10px;bottom:7px;border:7px solid transparent;border-top-color:var(--gold);border-bottom:0;animation:bob .7s infinite alternate}@keyframes bob{to{transform:translateY(4px)}}
+[hidden]{display:none!important}
+#pan{position:fixed;inset:0;z-index:5;background:#1a0c22f0;overflow:auto;touch-action:pan-y;padding:max(14px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom));display:grid;justify-items:center;align-content:safe center}
+#pan>div{width:min(620px,100%);display:grid;gap:12px}
+#pan h2{font-size:clamp(27px,7.4vw,36px);color:var(--gold)}#pan h3{font-size:23px;color:var(--cream)}#pan p{color:#e9d6e6}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;padding-inline:8px;font-size:18px}.tabs .on{background:var(--gold);color:var(--ink)}
+.card{background:#3a1846;border:3px solid #6a3c7a;border-radius:16px;padding:12px;display:grid;gap:8px}.it{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center}.it canvas{width:56px;height:56px}.it b{font:800 20px/1.1 "Grenze Gotisch",serif;color:var(--cream);display:block}.it span{font-size:15.5px;color:#d9c2dc;line-height:1.25;display:block}
+#scene{position:fixed;inset:0;background:#0c0618;display:grid;align-content:center;justify-items:center;gap:14px;cursor:pointer;z-index:6;padding:12px}#scene canvas{width:min(100%,calc((100dvh - 150px)*1.333));aspect-ratio:4/3;border-radius:14px}#scene p{font-size:clamp(19px,3vmin,26px);font-weight:700;max-width:34em;text-align:center;min-height:4.2em;text-wrap:balance}
+#title{position:fixed;inset:0;z-index:4;overflow:hidden;background:#2a7c68}#tc{position:absolute;inset:0;width:100%;height:100%}#title .in{position:absolute;inset:max(16px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}#title .in>*{pointer-events:auto}
+#title h1{font-size:clamp(46px,min(15vw,15dvh),104px);line-height:.84;color:#fff3cf;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 6px 0 #25102f90)}#title h1 small{display:block;font-size:.42em;margin-bottom:.16em;-webkit-text-stroke-width:7px}#title h1 em{font-style:normal;color:var(--gold)}
+#title nav{display:grid;gap:10px;width:min(330px,44vw)}#title nav button{font-size:21px}@media(orientation:portrait){#title nav{width:100%;grid-template-columns:1fr 1fr}#title nav .big,#title nav .wide2{grid-column:span 2}}#title nav .big{font-size:27px;background:var(--red);color:#fff}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(104px,1.1fr) minmax(0,1fr);text-align:center}.vs canvas{width:104px;height:104px;margin:auto}.vs .nm{font:800 22px "Grenze Gotisch",serif}.vs>div{display:grid;align-content:center;min-height:42px;padding:4px 2px;border-top:2px solid #5a3468}.vs .h{border:0}.vs .k{font-weight:700;font-size:15px;color:#d9c2dc;line-height:1.15}.vs .v{font:800 23px "Grenze Gotisch",serif;font-variant-numeric:tabular-nums;color:#b89abd}.vs .w{color:var(--gold)}
+.st{display:flex;justify-content:center;gap:5px}.st canvas{width:44px;height:44px}
+.pick{display:flex;gap:7px;flex-wrap:wrap}.pick button{padding:6px 12px;font-size:17px;background:#5a3468;color:var(--cream)}.pick .on{background:var(--gold);color:var(--ink)}.sw{width:46px;border-radius:50%!important;padding:0!important}.sw.on{outline:4px solid #fff}
+#bigmap{width:100%;border-radius:14px;border:3px solid var(--ink);cursor:default}
+#toast{position:fixed;z-index:9;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--gold);color:var(--ink);font:800 19px "Grenze Gotisch",serif;border:3px solid var(--ink);border-radius:14px;padding:8px 16px;text-align:center;max-width:92vw}
+</style></head><body>
+<div id="app" class="tall">
+ <div id="top"><canvas id="cv" width="768" height="576"></canvas><div id="dlg" hidden><canvas width="164" height="164"></canvas><b></b><span></span></div></div>
+ <div id="hud"><div id="hearts"></div><div id="timer" hidden></div><div class="n" id="keys"></div><div class="n" id="gems"></div></div>
+ <div id="sub"><div id="mini"><canvas id="mc"></canvas><div id="goal"></div></div>
+  <div id="tools"><button data-i="horn" aria-label="Gust Horn"></button><button data-i="frog" aria-label="Lickety the frog"></button><button data-i="plate" aria-label="Sunplate"></button><button id="hintB" aria-label="Ask Flick for a hint"></button><button id="menuB" style="grid-column:span 2">Menu</button></div></div>
+ <div id="ctl"><div id="pad" aria-label="Move"><i></i><i></i><i></i><b></b></div><div id="ab"><button data-k="a" aria-label="Sword and talk">A</button><button data-k="b" aria-label="Dash">B</button><button data-k="c" aria-label="Use item"></button></div></div>
+</div>
+<div id="title"><canvas id="tc"></canvas><div class="in"><h1><small>Quest for the</small>Ember<br><em>Crown</em></h1><nav></nav></div></div>
+<div id="scene" hidden><canvas width="768" height="576"></canvas><p></p></div>
+<div id="pan" hidden></div><div id="toast" hidden></div>
+<script>window.EG_GAME='quest'</script><script src="egames.js?v=472e9198"></script><script src="cast.js?v=c2a97923"></script><script src="art.js?v=d71e65e3"></script><script src="maps.js?v=07780e2b"></script><script src="engine.js?v=96ac2532"></script><script src="foes.js?v=a3984108"></script><script src="paint.js?v=03cbfae1"></script><script src="scenes.js?v=cf8d2ad8"></script><script src="sound.js?v=e5b4aea9"></script><script src="ui.js?v=373a5528"></script>
+</body></html>

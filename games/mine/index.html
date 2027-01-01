@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Goblin Mine Run</title>
+<meta name="claude:search" content="An endless side-view mine cart game. Ride a cart through six painted worlds, jump broken track, duck beams, bonk goblins and stay ahead of a giant cave troll. Bold cartoon handheld look, race against a ghost cart, distance scores and stars. An arcade runner in the spirit of classic mine cart levels.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#150e26;color:#fff;color-scheme:dark;font:800 16px/1.4 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible{outline:4px solid #7af0ff;outline-offset:2px}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#top{position:relative;overflow:hidden}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block}
+#pad{background:#2b2147;border-top:5px solid #0d0818;padding:10px 12px 12px;display:grid;gap:10px;box-shadow:inset 0 3px 0 #4a3b78}
+#map{width:100%;height:104px;display:block;border-radius:12px;border:3px solid #0d0818;background:#1a1230}
+.keys{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;height:clamp(92px,15vh,140px)}
+.keys button{border-radius:20px;border:4px solid #120b22;font:400 27px "Lilita One",sans-serif;touch-action:none;display:grid;place-content:center;justify-items:center;gap:2px}
+.keys svg{width:34px;height:34px}
+#kd{background:#49c6ee;color:#0d2c44;box-shadow:inset 0 -9px 0 #2590bb,inset 0 4px 0 #a5e9ff}
+#kj{background:#ffc62e;color:#47260a;box-shadow:inset 0 -9px 0 #d98b0c,inset 0 4px 0 #fff0a0}
+.keys .on{transform:translateY(5px);filter:brightness(.92)}
+#ld{display:none}
+.t #pad,.t #ld{display:none!important}
+@media(orientation:landscape){#pad{display:none}.touch #ld{display:grid;place-content:center;position:absolute;left:14px;bottom:14px;width:92px;height:92px;border-radius:50%;background:#49c6eecc;color:#0d2c44;border:4px solid #120b22;font:400 20px "Lilita One",sans-serif;touch-action:none;z-index:2}}
+.ov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;overflow:auto;touch-action:pan-y}
+.ov[hidden],[hidden]{display:none!important}
+#sheet{padding-top:calc(66px + env(safe-area-inset-top))}
+#title{justify-content:space-between;background:linear-gradient(#150e2699,#150e2600 34%,#150e2600 52%,#150e26e0)}
+.full{position:fixed;inset:0;z-index:6}
+h1{font:400 clamp(44px,12.5vmin,96px)/.86 "Lilita One",sans-serif;margin:30px 0 0;text-align:center;color:#ffcf3f;-webkit-text-stroke:11px #1a0f2a;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #1a0f2a);transform:rotate(-3deg)}
+h1 b{display:block;font-weight:400;color:#8be06a;font-size:1.28em}
+h2{font:400 36px/1 "Lilita One",sans-serif;margin:0;text-align:center}
+h3{font:400 21px/1.1 "Lilita One",sans-serif;margin:0}
+.btn{background:#ffc62e;color:#47260a;font:400 26px/1 "Lilita One",sans-serif;padding:15px 30px 19px;border-radius:18px;border:4px solid #120b22;box-shadow:inset 0 -7px 0 #d98b0c,inset 0 4px 0 #fff0a0;min-height:48px}
+.btn:active{transform:translateY(3px)}
+.btn.s{background:#4b3c80;color:#fff;box-shadow:inset 0 -5px 0 #33276001,inset 0 3px 0 #7a68b8;font-size:18px;padding:12px 16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.menu{width:min(560px,100%);display:grid;gap:9px;justify-items:stretch;padding-bottom:6px}
+.menu #play{justify-self:center;font-size:34px;padding:17px 56px 23px}
+.chips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.chips button{background:#2b2147f0;border:3px solid #120b22;border-radius:14px;padding:8px 6px;min-height:54px;line-height:1.15;font-size:14px;color:#cdc4ec}
+.chips b{display:block;font:400 18px/1.1 "Lilita One",sans-serif;color:#fff}
+.chips button[aria-pressed=true]{background:#fff3cf;color:#6b4a2a;border-color:#ffc62e}.chips button[aria-pressed=true] b{color:#2b1a3a}
+.card{background:#2b2147;border:4px solid #120b22;border-radius:22px;box-shadow:inset 0 3px 0 #5a4a94;padding:18px;width:min(560px,100%);display:grid;gap:14px}
+.corner{position:fixed;top:calc(10px + env(safe-area-inset-top));z-index:7;width:48px;height:48px;border-radius:14px;background:#2b2147e0;border:3px solid #120b22;display:grid;place-content:center}
+.corner svg{width:24px;height:24px}
+#back{left:calc(10px + env(safe-area-inset-left))}#mute{right:calc(10px + env(safe-area-inset-right))}#pause{right:calc(66px + env(safe-area-inset-right))}
+#over{background:#150e26c8}
+.big{font:400 clamp(58px,17vw,92px)/.9 "Lilita One",sans-serif;color:#ffcf3f;text-align:center}
+.big small{font-size:.42em}
+.crew{width:100%;max-width:400px;height:62px;display:block;margin:0 auto -6px;object-fit:contain}@media(max-height:520px){.crew{display:none}}
+.msg{text-align:center;font-size:18px;margin:0;color:#e9e2ff}
+.stars{display:flex;justify-content:center;gap:4px}.stars svg{width:44px;height:44px}.stars .p{animation:pop .4s backwards}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}}
+.tal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:14px;color:#cdc4ec;line-height:1.15}
+.tal b{display:block;font:400 25px/1.1 "Lilita One",sans-serif;color:#fff}
+.carts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.carts button{background:#3a2e62;border:3px solid #120b22;border-radius:16px;padding:8px 4px 10px;font-size:14px;line-height:1.2}.carts button[aria-pressed=true]{background:#fff3cf;color:#2b1a3a;border-color:#ffc62e}
+.carts canvas{width:84px;height:66px;display:block;margin:0 auto}.carts .no canvas{filter:brightness(.25)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vs>div{background:#3a2e62;border:3px solid #120b22;border-radius:16px;padding:10px;text-align:center}.vs canvas{width:80px;height:80px;display:block;margin:0 auto -4px}
+.vs strong{font:400 32px/1 "Lilita One",sans-serif;color:#ffcf3f;display:block}.vs .lead{background:#5a3d9c;border-color:#ffc62e}
+table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:7px 4px;text-align:center;border-top:2px solid #43366f;font-weight:800}th:first-child,td:first-child{text-align:left;color:#cdc4ec}
+.worlds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.worlds button{height:84px;border-radius:14px;border:3px solid #120b22;font:400 16px/1.05 "Lilita One",sans-serif;display:flex;align-items:end;justify-content:center;padding:6px;text-shadow:0 2px 0 #0008;background-size:cover;background-position:center}
+@media(max-height:520px) and (orientation:landscape){#title{display:grid;grid-template-columns:1fr minmax(0,370px);align-items:center;justify-items:center;padding:8px 72px 8px 64px;background:linear-gradient(90deg,#150e2600 40%,#150e26d0)}h1{margin:0 0 6px;align-self:end;font-size:54px}.menu #play{font-size:26px;padding:11px 44px 16px}.menu{gap:7px}.menu .btn.s{padding:9px 13px;font-size:17px}#over .card{width:min(760px,100%);gap:8px;padding:12px}.big{font-size:54px}.stars svg{width:34px;height:34px}.chips button{min-height:46px;padding:5px}}
+@media(prefers-reduced-motion:reduce){.stars .p{animation:none}}
+</style></head><body>
+<div id="app">
+ <div id="top"><canvas id="game" aria-label="Goblin Mine Run game"></canvas>
+  <button id="ld" aria-label="Duck">DUCK</button>
+ </div>
+ <div id="pad"><canvas id="map" aria-label="Map of the mountain"></canvas><div class="keys">
+  <button id="kd"><svg viewBox="0 0 24 24"><path d="M12 4v14M5 12l7 7l7-7" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>DUCK</button>
+  <button id="kj"><svg viewBox="0 0 24 24"><path d="M12 20V6M5 12l7-7l7 7" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>JUMP</button></div></div>
+</div>
+<div class="ov full" id="title"><h1><b>Goblin</b>Mine Run</h1><div class="menu">
+  <button class="btn" id="play">Ride!</button>
+  <div class="chips" id="riders" hidden></div>
+  <div class="chips" id="courses"></div>
+  <div class="chips" id="ghosts"></div>
+  <div class="row"><button class="btn s" data-open="garage">Carts</button><button class="btn s" data-open="board">Scores</button><button class="btn s" data-open="practice">Practice</button></div>
+ </div></div>
+<div class="ov full" id="over" hidden></div>
+<div class="ov full" id="sheet" style="background:#150e26d8" hidden></div>
+  <button class="corner" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8l8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="corner" id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></button>
+  <button class="corner" id="mute" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff"/><path id="wav" d="M16.500 8.500q3 3.500 0 7M19.500 5.500q5 6.500 0 13" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/></svg></button>
+<script>window.EG_GAME='mine'</script>
+<script src="egames.js?v=472e9198"></script><script src="kit.js?v=1d187a16"></script><script src="sim.js?v=11c7775a"></script><script src="art.js?v=5faa985c"></script><script src="scenes.js?v=8367c0f8"></script><script src="cast.js?v=c2a97923"></script><script src="friends.js?v=3a6b8efd"></script><script src="audio.js?v=32ad624e"></script><script src="game.js?v=36e4006c"></script>
+</body></html>

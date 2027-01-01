@@ -1,0 +1,21 @@
+// Everything you might want to tune is here.
+const CONFIG={
+ unlock:{quest:50,wild:150,rocket:500},   // stars E and Nate earn together
+ ownFull:300,                             // stars for one person's island to be fully built
+ bonus:{newBest:1,beatRival:1,firstToday:1},
+ // turn a game on once its folder is in games/<id>/
+ ready:{pong:true,mine:true,corner:true,blitz:true,dash:true,quest:true,wild:true,rocket:false}
+};
+const PEOPLE={e:{name:'E',who:'hero',color:'#e2303a',island:"E's Island"},nate:{name:'Nate Daddy',who:'nate',color:'#2f8f5a',island:"Nate Daddy's Island"}};
+// the floating host: change his name here
+const HOST={name:'Chris'};
+const GAMES={
+ pong:{name:'Thunder Paddle',pin:'Thunder Paddle',line:'Epic pong. Rally, smash and spin, then take on the bosses.'},
+ mine:{name:'Goblin Mine Run',pin:'Mine Run',line:'Jump the broken track before the troll catches your cart.'},
+ corner:{name:'Top Corner',pin:'Top Corner',line:'Bend free kicks around the wall and past the keeper.'},
+ blitz:{name:'Brick Blitz',pin:'Brick Blitz',line:'Smash every brick in the wall with one bouncing ball.'},
+ dash:{name:'Dragon Dash',pin:'Dragon Dash',line:'Tap to fly your dragon between the castle towers.'},
+ quest:{name:'Quest for the Ember Crown',pin:'Ember Crown',short:'Ember Crown',line:'Swords, keys and four temples. A real adventure.',big:1},
+ wild:{name:'Wildling Trails',pin:'Wildlings',short:'Wildling Trails',line:'67 wildlings are hiding out there. Catch them all.',big:1},
+ rocket:{name:'The Secret Rocket',pin:'???',line:'Nobody knows what it does yet. It needs a lot of bricks.',big:1}
+};

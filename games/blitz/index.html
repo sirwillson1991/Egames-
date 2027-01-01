@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Brick Blitz</title>
+<meta name="claude:search" content="Brick Blitz, a bouncing-ball brick breaker arcade game for phones. Run under the wall with a brick shield, knock out the gold bolts and watch whole toy-brick pictures collapse. Six worlds, 18 brick pictures, six giant brick bosses, power-ups and a sword or hammer special move. Bold cartoon handheld look.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#231a3a radial-gradient(circle at 50% 40%,#4a3a86,#1a1230 75%);color:#231a3a;color-scheme:light;font:800 1em/1.35 Nunito,system-ui,sans-serif;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#safe{position:fixed;padding-top:env(safe-area-inset-top);visibility:hidden}
+canvas{display:block}#back,#game,#ui{grid-area:1/1}#back{position:fixed;inset:0;width:100%;height:100%;filter:blur(22px) brightness(.5);transform:scale(1.1);z-index:-1}#game{touch-action:none}
+#ui{position:relative;pointer-events:none}#ui button,.panel{pointer-events:auto}
+button{font:400 1.15em/1 "Lilita One",Nunito,sans-serif;color:#fff;background:#2f74ee;border:.16em solid #231a3a;border-radius:.7em;min-height:44px;min-width:44px;padding:.5em .8em;box-shadow:inset 0 .16em 0 #ffffff66,inset 0 -.22em 0 #00000038,0 .2em 0 #231a3a;text-shadow:0 .08em 0 #231a3a;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(.15em);box-shadow:inset 0 .16em 0 #ffffff66,inset 0 -.22em 0 #00000038}
+button:disabled{background:#7d7799;color:#d8d4ea;cursor:default}
+:focus-visible{outline:3px solid #ffcf2a;outline-offset:3px}
+.top{position:absolute;top:calc(env(safe-area-inset-top) + .5em);left:.5em;right:.5em;display:flex;gap:.4em;align-items:center}
+.top button{padding:.35em;background:#231a3acc;box-shadow:none;border-color:#ffffff30;text-shadow:none}.top svg{width:1.4em;height:1.4em;display:block;margin:auto}
+.scores{flex:1;text-align:center;color:#fff;font:400 .95em/1.25 "Lilita One",Nunito,sans-serif;text-shadow:0 0 .25em #231a3a,0 .1em 0 #231a3a}.scores span{display:block}#rival{color:#ffdf9a}
+#pausebtn{position:absolute;top:calc(env(safe-area-inset-top) + .4em);right:.4em;background:#231a3acc;border-color:#ffffff30;box-shadow:none;padding:.3em}
+#pausebtn svg{width:1.3em;height:1.3em;display:block;margin:auto}
+#ui.side .top{left:-58px;right:-58px;top:8px}#ui.side #play{font-size:1.3em;padding:0}#ui.side .scores{margin-top:-1.5em}#ui.side #howb{position:absolute;right:0;top:54px}#ui.side #pausebtn{right:-58px;top:8px}
+.dock{position:absolute;left:.7em;right:.7em;bottom:calc(env(safe-area-inset-bottom) + .55em);display:flex;gap:.5em;align-items:stretch}
+#play{flex:1;font-size:1.8em;background:#ff8a1f;min-height:0}#play:disabled{background:#7d7799}
+.dock .sq{width:3.1em}#ballb{padding:.15em;background:#fff8e2}#ballb canvas{width:2.2em;height:2.2em;margin:auto}
+.mask{position:absolute;inset:-100vh -100vw;background:#120a2c99;display:grid;place-items:center;pointer-events:auto}
+.panel{width:20.5em;max-height:min(100vh,100%);overflow:auto;background:#fff8e2;border:.2em solid #231a3a;border-radius:1.3em;padding:1.1em;text-align:center;box-shadow:0 .4em 0 #231a3a}
+.panel h2{font:400 2.1em/1.05 "Lilita One",Nunito,sans-serif;margin:0;color:#f0382f;text-wrap:balance}.panel p{margin:.45em 0}
+.panel .col{display:grid;gap:.55em;margin-top:.9em}.go{background:#ff8a1f}.ok{background:#37b84c}.pl{background:#6d6494}
+.dh{display:flex;align-items:center;justify-content:center;gap:.5em}.dh canvas{width:4.4em;height:4.4em;flex:none;margin:-.5em 0 -.3em}
+#dscore{font:400 3.1em/1 "Lilita One",Nunito,sans-serif;margin:.15em 0 .05em}
+#dstars{display:flex;justify-content:center;margin:.4em 0 .1em}#dstars svg{width:3.3em;overflow:visible}#dstars path{fill:#d9d2e6;stroke:#231a3a;stroke-width:1.8;stroke-linejoin:round}
+#dstars .on path{fill:#ffcf2a;animation:pop .45s calc(.3s + var(--i)*.26s) both cubic-bezier(.3,1.8,.5,1)}@keyframes pop{0%{transform:scale(0) rotate(-60deg)}}
+#dbonus p{background:#37b84c;color:#fff;border-radius:.6em;padding:.35em .6em;margin:.35em 0}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em;margin-top:.7em;font-size:.82em}.nums b{display:block;font:400 1.9em/1.1 "Lilita One",Nunito,sans-serif;color:#2f74ee}
+#blist{display:grid;grid-template-columns:1fr 1fr;gap:.5em;margin-top:.8em}.ballrow{display:flex;align-items:center;gap:.45em;font-size:.86em;text-align:left;background:#fff;color:#231a3a;text-shadow:none;padding:.35em .5em}.ballrow[aria-pressed=true]{background:#ffdf6a}.ballrow:disabled{background:#e6e0ee;color:#5f5880}.ballrow canvas{width:2.3em;height:2.3em;flex:none}.ballrow:last-child{grid-column:1/-1}
+.tips{text-align:left;padding:0;margin:.7em 0 0;list-style:none;display:grid;gap:.55em}.tips b{font:400 1.1em/1.2 "Lilita One",Nunito,sans-serif;display:block;color:#2f74ee}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:400 1.6em "Lilita One",Nunito,sans-serif}
+@media(prefers-reduced-motion:reduce){#dstars .on path{animation:none}}
+</style></head><body>
+<div id="safe"></div><canvas id="back" hidden></canvas><canvas id="game" aria-label="Brick Blitz game screen"></canvas>
+<div id="ui"><div id="load">Stacking bricks...</div>
+<div id="home" hidden><div class="top"><button id="exit" aria-label="Back to the arcade"><svg viewBox="0 0 24 24"><path d="M14 4L6 12l8 8M7 12h13" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="scores"><span id="best"></span><span id="rival"></span></div><button id="howb" aria-label="How to play"><svg viewBox="0 0 24 24"><path d="M8 9q0 -5 4.500 -5q4.500 0 4.500 4q0 3 -4.500 5v2" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/><circle cx="12.500" cy="20" r="2" fill="currentColor"/></svg></button><button id="mute" aria-label="Mute sound"></button></div>
+<div class="dock"><button id="prev" class="sq" aria-label="Previous world">&#9664;&#xFE0E;</button><button id="play">Play</button><button id="next" class="sq" aria-label="Next world">&#9654;&#xFE0E;</button><button id="ballb" class="sq" aria-label="Choose your ball"><canvas id="ballc"></canvas></button></div></div>
+<button id="pausebtn" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></button>
+<div class="mask" id="pause" hidden><div class="panel"><h2>Paused</h2><p>Score so far: <span id="pscore"></span></p><div class="col"><button id="resume" class="go">Keep smashing</button><button id="mute2" class="pl">Sound on</button><button id="stop" class="ok">Stop here and collect stars</button></div></div></div>
+<div class="mask" id="done" hidden><div class="panel"><div class="dh"><canvas id="dpal"></canvas><h2 id="dhead"></h2></div><div id="dstars"></div><div id="dscore"></div><p id="dnext"></p><div id="dbonus"></div><div class="nums"><div><b id="dwalls"></b>walls down</div><div><b id="dcoll"></b>biggest collapse</div><div><b id="dfar"></b>reached</div></div><div class="col"><button id="again" class="go">Play again</button><button id="tohome" class="pl">Worlds</button></div></div></div>
+<div class="mask" id="balls" hidden><div class="panel"><h2>Pick your ball</h2><div id="blist"></div><div class="col"><button id="bclose" class="go">Done</button></div></div></div>
+<div class="mask" id="how" hidden><div class="panel"><h2>How to smash</h2><ul class="tips"><li><b>Slide to run</b>Slide your finger anywhere. Lift it to launch the ball.</li><li><b>Pop the gold bolts</b>Bolts hold the wall up. Knock them out and everything hanging on them falls.</li><li><b>Hit dead center</b>A perfect bounce sets the ball on fire, so it blasts straight through bricks.</li><li><b>Fill the smash bar</b>Then tap quickly anywhere for your big move.</li></ul><div class="col"><button id="hclose" class="go">Got it</button></div></div></div>
+</div>
+<script>window.EG_GAME='blitz'</script><script src="egames.js?v=472e9198"></script>
+<script src="js/kit.js?v=7034d60f"></script><script src="js/people.js?v=627c1226"></script><script src="js/config.js?v=4b6274c7"></script><script src="js/cast.js?v=c2a97923"></script><script src="js/levels.js?v=c6d69b45"></script><script src="js/art.js?v=c123463b"></script><script src="js/worlds.js?v=561a8b59"></script><script src="js/sound.js?v=5cbced0e"></script><script src="js/game.js?v=b13a6334"></script><script src="js/draw.js?v=6dc71f59"></script><script src="js/family.js?v=e7347346"></script><script src="js/main.js?v=3f6c2fb8"></script>
+</body></html>
